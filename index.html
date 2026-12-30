@@ -146,7 +146,7 @@ function macCevir(f,spor){return{id:spor.yol+"-"+f.id,hamId:f.id,ligId:({"Turkey
 const BITMIS=["Finished","Finished after over time","Postponed","Cancelled","Awarded","Abandoned"];
 async function sporYukle(spor){
 if(sporVeri[spor.ad]||yukleniyor===spor.ad)return;
-const o=JSON.parse(localStorage.getItem("kk_spor_"+spor.yol)||"null");
+const o=JSON.parse(localStorage.getItem("kk_spor2_"+spor.yol)||"null");
 if(o&&Date.now()-o.zaman<6*60*60*1000&&o.maclar.length){sporVeri[spor.ad]=o.maclar;ciz();return}
 yukleniyor=spor.ad;apiHata="";ciz();
 let hepsi=[];
@@ -157,18 +157,15 @@ if(apiHata)break;
 }
 hepsi.sort((a,b)=>new Date(a.tarih)-new Date(b.tarih));
 sporVeri[spor.ad]=hepsi;yukleniyor="";
-if(hepsi.length)localStorage.setItem("kk_spor_"+spor.yol,JSON.stringify({zaman:Date.now(),maclar:hepsi}));
+if(hepsi.length)localStorage.setItem("kk_spor2_"+spor.yol,JSON.stringify({zaman:Date.now(),maclar:hepsi}));
 ciz();}
-async function maclariYukle(){
-const o=JSON.parse(localStorage.getItem("kk_bulten3")||"null");
-if(o&&Date.now()-o.zaman<6*60*60*1000&&o.maclar.length){maclar=o.maclar.map(m=>({...m,id:"football-"+m.hamId||m.id}));sporVeri["Futbol"]=maclar;ciz();return}
-await sporYukle(SPORLAR[0]);maclar=sporVeri["Futbol"]||[];ciz();}
+async function maclariYukle(){await sporYukle(SPORLAR[0]);maclar=sporVeri["Futbol"]||[];ciz()}
 async function canlilariYukle(){
-const o=JSON.parse(localStorage.getItem("kk_canli4")||"null");
-if(o&&Date.now()-o.zaman<5*60*1000){canlilar=o.liste.map(m=>({...m,id:"football-"+(m.hamId||m.id)}));ciz();return}
+const o=JSON.parse(localStorage.getItem("kk_canli5")||"null");
+if(o&&Date.now()-o.zaman<5*60*1000){canlilar=o.liste;ciz();return}
 const f=await apiGetir("https://soccer.highlightly.net/matches?date="+tarihYazi(0)+"&timezone=Europe/Istanbul&limit=100");
 canlilar=f.filter(x=>!["Not started"].concat(BITMIS).includes((x.state||{}).description)).map(x=>macCevir(x,SPORLAR[0]));
-if(!apiHata)localStorage.setItem("kk_canli4",JSON.stringify({zaman:Date.now(),liste:canlilar}));
+if(!apiHata)localStorage.setItem("kk_canli5",JSON.stringify({zaman:Date.now(),liste:canlilar}));
 ciz();}
 function sayfaSec(ad){["bulten","canli","populer","lider","kuponlarim"].forEach(x=>{document.getElementById("sayfa-"+x).classList.toggle("gizli",x!==ad);document.getElementById("menu-"+x).classList.toggle("secili",x===ad)});window.scrollTo(0,0)}
 function sporSec(i){seciliSpor=SPORLAR[i];apiHata="";ciz();
