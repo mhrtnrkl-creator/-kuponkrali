@@ -215,7 +215,7 @@ function oranUret(id) {
 }
 
 async function gunMaclari(tarih) {
-  const fikstur = await apiGetir("matches?date=" + tarih + "&timezone=Europe/Istanbul&limit=1000");
+  const fikstur = await apiGetir("matches?date=" + tarih + "&timezone=Europe/Istanbul&limit=100");
   const uygun = fikstur.filter(f => f.state.description === "Not started");
   return uygun.map(f => ({
     id: f.id,
