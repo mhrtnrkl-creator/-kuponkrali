@@ -188,7 +188,7 @@ function gunlukBonus() {
 }
 
 async function apiGetir(yol) {
-  const r = await fetch("https://football-highlights-api.p.rapidapi.com/" + yol,
+  const r = await fetch("https://soccer.highlightly.net/" + yol,
     { headers: { "x-rapidapi-key": API_ANAHTAR, "x-rapidapi-host": "football-highlights-api.p.rapidapi.com" } });
   const veri = await r.json();
   return veri.data || [];
