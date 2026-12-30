@@ -232,7 +232,7 @@ async function gunMaclari(tarih) {
 
 async function maclariYukle() {
   const bugun = tarihYazi(0);
-  const onbellek = JSON.parse(localStorage.getItem("kk_maclar9") || "null");
+  const onbellek = JSON.parse(localStorage.getItem("kk_maclar11") || "null");
   if (onbellek && onbellek.tarih === bugun && onbellek.maclar.length) {
     maclar = onbellek.maclar;
     ciz();
@@ -247,7 +247,7 @@ async function maclariYukle() {
     hepsi.sort((a, b) => new Date(a.tarih) - new Date(b.tarih));
     maclar = hepsi;
     if (maclar.length)
-      localStorage.setItem("kk_maclar9",
+      localStorage.setItem("kk_maclar11",
         JSON.stringify({ tarih: bugun, maclar: maclar }));
     ciz();
   } catch (e) {
