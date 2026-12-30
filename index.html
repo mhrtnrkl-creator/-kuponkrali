@@ -144,7 +144,7 @@ function macCevir(f){return{id:f.id,ligId:({"Turkey":203,"England":39,"Spain":14
 async function maclariYukle(){
 const bugun=tarihYazi(0),o=JSON.parse(localStorage.getItem("kk_maclar9")||"null");
 if(o&&o.tarih===bugun&&o.maclar.length){maclar=o.maclar;ciz();return}
-try{let hepsi=[];for(let g=0;g<3;g++){const f=await apiGetir("matches?date="+tarihYazi(g)+"&timezone=Europe/Istanbul&limit=100");hepsi=hepsi.concat(f.filter(x=>x.state.description==="Not started").map(macCevir))}
+try{let hepsi=[];for(let g=0; g<7;g++){const f=await apiGetir("matches?date="+tarihYazi(g)+"&timezone=Europe/Istanbul&limit=100");hepsi=hepsi.concat(f.filter(x=>!["Finished","Postponed","Cancelled"].includes(x.state.description)).map(macCevir))}
 hepsi.sort((a,b)=>new Date(a.tarih)-new Date(b.tarih));maclar=hepsi;
 if(maclar.length)localStorage.setItem("kk_maclar9",JSON.stringify({tarih:bugun,maclar:maclar}));ciz()}
 catch(e){document.getElementById("maclar").innerHTML='<div class="durum">❌ Maçlar yüklenemedi. Anahtarınızı kontrol ediniz.</div>'}}
