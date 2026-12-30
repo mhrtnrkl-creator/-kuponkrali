@@ -5,571 +5,210 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KuponKrali</title>
 <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  body { background: #0d1117; color: #fff; padding-bottom: 180px; }
-  header { background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 16px;
-           display: flex; justify-content: space-between; align-items: center;
-           position: sticky; top: 0; z-index: 10; border-bottom: 2px solid #f5c518; }
-  .logo { font-size: 24px; font-weight: bold; color: #f5c518; }
-  .bakiye { background: #f5c518; color: #000; padding: 8px 14px;
-            border-radius: 20px; font-weight: bold; }
-  #uyeKutu { background: #161b22; margin: 12px; padding: 14px; border-radius: 12px;
-             border: 2px solid #f5c518; }
-  #uyeDurum { font-weight: bold; color: #f5c518; margin-bottom: 10px; }
-  #uyeKutu input { width: 100%; padding: 12px; margin-bottom: 8px; border-radius: 10px;
-                   border: 2px solid #30363d; background: #0d1117; color: #fff; font-size: 16px; }
-  .uyeSatir { display: flex; gap: 8px; }
-  .uyeSatir button, #uyeCikis { flex: 1; background: #f5c518; color: #000; border: none;
-                   padding: 12px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
-  #uyeCikis { width: 100%; display: none; }
-  #menu { display: flex; background: #0f3d3e; }
-  #menu a { flex: 1; text-align: center; color: #fff; text-decoration: none;
-            padding: 10px 2px; font-size: 12px; }
-  #menu a span { display: block; font-size: 22px; margin-bottom: 3px; }
-  #vitrin { margin: 12px; border-radius: 16px; padding: 22px 16px;
-            background: linear-gradient(135deg, #5b1a8a, #1a2e6e);
-            text-align: center; }
-  #vitrin .etiket { display: inline-block; background: #d73a49; color: #fff;
-                    padding: 4px 14px; border-radius: 6px; font-weight: bold;
-                    font-size: 13px; margin-bottom: 10px; }
-  #vitrin .saat { color: #ffd966; font-size: 14px; margin-bottom: 6px; }
-  #vitrin .takimlar { font-size: 24px; font-weight: bold; margin-bottom: 16px; }
-  #banko { display: block; width: calc(100% - 24px); margin: 14px 12px 4px;
-           background: linear-gradient(135deg, #f5c518, #ff8c00); color: #000;
-           border: none; padding: 16px; border-radius: 14px; font-size: 19px;
-           font-weight: bold; cursor: pointer; }
-  #ligDugmeler { display: flex; gap: 8px; overflow-x: auto; padding: 12px 12px 2px; }
-  .ligDugme { flex: 0 0 auto; background: #21262d; border: 2px solid #30363d;
-              color: #fff; padding: 9px 16px; border-radius: 20px;
-              font-size: 15px; cursor: pointer; }
-  .ligDugme.secili { background: #f5c518; color: #000; border-color: #f5c518;
-                     font-weight: bold; }
-  .lig { padding: 14px 16px 6px; color: #f5c518; font-weight: bold; font-size: 15px; }
-  .mac { background: #161b22; margin: 8px 12px; padding: 14px; border-radius: 12px; }
-  .saat { color: #8b949e; font-size: 13px; margin-bottom: 6px; }
-  .takimlar { font-size: 17px; font-weight: bold; margin-bottom: 12px; }
-  .oranlar { display: flex; gap: 8px; margin-top: 8px; }
-  .oran { flex: 1; background: #21262d; border: 2px solid #30363d; color: #fff;
-          padding: 12px 0; border-radius: 10px; font-size: 16px; cursor: pointer; }
-  .oran small { display: block; color: #8b949e; font-size: 12px; }
-  .oran.secili { background: #f5c518; color: #000; border-color: #f5c518; font-weight: bold; }
-  .oran.secili small { color: #333; }
-  .populerSatir { background: #161b22; margin: 6px 12px; padding: 12px 14px;
-                  border-radius: 10px; font-size: 14px; line-height: 1.5; }
-  .populerSatir .kez { color: #8b949e; font-size: 12px; }
-  .canliSatir { display: flex; justify-content: space-between;
-                background: #161b22; margin: 6px 12px; padding: 12px 14px;
-                border-radius: 10px; font-size: 14px; }
-  .canliSatir .dakika { color: #ff5555; font-weight: bold; }
-  .canliSatir .skor { font-weight: bold; color: #f5c518; }
-  #kupon { position: fixed; bottom: 0; left: 0; right: 0; background: #161b22;
-           border-top: 2px solid #f5c518; padding: 14px 16px; z-index: 10; }
-  #kuponBilgi { font-size: 15px; margin-bottom: 10px; }
-  .kuponSatir { display: flex; gap: 8px; }
-  #miktar { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #30363d;
-            background: #0d1117; color: #fff; font-size: 16px; }
-  #oyna { flex: 2; background: #f5c518; color: #000; border: none; padding: 12px;
-          border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer; }
-  #oyna:disabled { background: #555; color: #999; }
-  .kuponKart { background: #161b22; margin: 8px 12px; padding: 14px; border-radius: 12px;
-               border-left: 4px solid #f5c518; font-size: 14px; line-height: 1.6; }
-  .kuponKart.kazandi { border-left-color: #1a7f37; }
-  .kuponKart.kaybetti { border-left-color: #d73a49; opacity: 0.75; }
-  .liderSatir { display: flex; justify-content: space-between;
-                background: #161b22; margin: 6px 12px; padding: 12px 14px;
-                border-radius: 10px; font-size: 15px; }
-  .liderSatir.ben { border: 2px solid #f5c518; font-weight: bold; }
-  #bildirim { position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
-              background: #1a7f37; color: #fff; padding: 14px 22px; border-radius: 12px;
-              font-size: 16px; font-weight: bold; z-index: 100; display: none;
-              box-shadow: 0 4px 20px rgba(0,0,0,0.5); text-align: center; }
-  .durum { text-align: center; padding: 40px 20px; color: #8b949e; font-size: 16px; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0d1117;color:#fff;padding-bottom:190px}
+header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;border-bottom:2px solid #f5c518}
+.logo{font-size:24px;font-weight:bold;color:#f5c518}
+.bakiye{background:#f5c518;color:#000;padding:8px 14px;border-radius:20px;font-weight:bold}
+#saat{text-align:center;padding:10px;margin:12px;background:#161b22;border:2px solid #f5c518;border-radius:12px;font-weight:bold;color:#f5c518}
+#uyeKutu{background:#161b22;margin:12px;padding:14px;border-radius:12px;border:2px solid #f5c518}
+#uyeDurum{font-weight:bold;color:#f5c518;margin-bottom:10px}
+#uyeKutu input{width:100%;padding:12px;margin-bottom:8px;border-radius:10px;border:2px solid #30363d;background:#0d1117;color:#fff;font-size:16px}
+.uyeSatir{display:flex;gap:8px}
+.uyeSatir button,#uyeCikis{flex:1;background:#f5c518;color:#000;border:none;padding:12px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+#uyeCikis{width:100%;display:none}
+#sifreUnuttum{width:100%;margin-top:8px;background:#21262d;color:#fff;border:2px solid #30363d;padding:12px;border-radius:10px;font-weight:bold}
+#menu{display:flex;background:#0f3d3e;position:sticky;top:65px;z-index:15}
+#menu a{flex:1;text-align:center;color:#fff;text-decoration:none;padding:10px 2px;font-size:12px;cursor:pointer}
+#menu a span{display:block;font-size:22px;margin-bottom:3px}
+#menu a.secili{background:#f5c518;color:#000;font-weight:bold}
+.araclar{margin:12px}
+.araclar input{width:100%;padding:14px;border-radius:12px;border:2px solid #f5c518;background:#161b22;color:#fff;font-size:16px}
+.sekmeler{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}
+.sekme{flex:0 0 auto;background:#21262d;border:2px solid #30363d;color:#fff;padding:9px 16px;border-radius:20px;font-size:15px;cursor:pointer}
+.sekme.secili{background:#f5c518;color:#000;border-color:#f5c518;font-weight:bold}
+#vitrin{margin:12px;border-radius:16px;padding:22px 16px;background:linear-gradient(135deg,#5b1a8a,#1a2e6e);text-align:center}
+.etiket{display:inline-block;background:#d73a49;padding:4px 14px;border-radius:6px;font-weight:bold;font-size:13px;margin-bottom:10px}
+#banko{display:block;width:calc(100% - 24px);margin:14px 12px 4px;background:linear-gradient(135deg,#f5c518,#ff8c00);color:#000;border:none;padding:16px;border-radius:14px;font-size:19px;font-weight:bold;cursor:pointer}
+.lig{padding:14px 16px 6px;color:#f5c518;font-weight:bold;font-size:15px}
+.baslikSatir,.macSatir{display:grid;grid-template-columns:1fr repeat(7,52px);gap:6px;align-items:center;margin:0 12px}
+.baslikSatir{color:#8b949e;font-size:11px;text-align:center;padding:8px 0}
+.macSatir{background:#161b22;padding:12px;margin-top:6px;border-radius:10px}
+.macBilgi{font-size:14px;line-height:1.45;min-width:0}
+.macBilgi small{color:#8b949e;display:block}
+.canliYazi{color:#ff5555;font-weight:bold}
+.skor{color:#f5c518;font-weight:bold}
+.oran{background:#21262d;border:2px solid #30363d;color:#fff;padding:10px 0;border-radius:8px;font-size:14px;cursor:pointer;text-align:center}
+.oran small{display:block;color:#8b949e;font-size:10px}
+.oran.secili{background:#f5c518;color:#000;border-color:#f5c518;font-weight:bold}
+.oran.secili small{color:#333}
+.oran:disabled{opacity:.35;cursor:default}
+.satir{background:#161b22;margin:6px 12px;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.6}
+.kuponKart{border-left:4px solid #f5c518}
+.kuponKart.kazandi{border-left-color:#1a7f37}
+.kuponKart.kaybetti{border-left-color:#d73a49;opacity:.75}
+.liderSatir{display:flex;justify-content:space-between}
+.liderSatir.ben{border:2px solid #f5c518;font-weight:bold}
+#kupon{position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:2px solid #f5c518;padding:14px 16px;z-index:20}
+#kuponBilgi{font-size:15px;margin-bottom:10px;line-height:1.5}
+.kuponSatir{display:flex;gap:8px}
+#miktar{flex:1;padding:12px;border-radius:10px;border:2px solid #30363d;background:#0d1117;color:#fff;font-size:16px;min-width:0}
+#oyna{flex:2;background:#f5c518;color:#000;border:none;padding:12px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+#oyna:disabled{background:#555;color:#999}
+#bildirim{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#1a7f37;color:#fff;padding:14px 22px;border-radius:12px;font-size:16px;font-weight:bold;z-index:100;display:none;text-align:center;max-width:92%}
+.durum{text-align:center;padding:40px 20px;color:#8b949e}
+.gizli{display:none}
+@media(max-width:700px){.baslikSatir,.macSatir{grid-template-columns:1fr repeat(7,42px);gap:4px;margin:0 6px}.macBilgi{font-size:12px}.oran{font-size:12px;padding:8px 0}}
+@media(min-width:1000px){body{padding-bottom:20px;padding-right:330px}#kupon{left:auto;width:320px;top:0;border-top:none;border-left:2px solid #f5c518;overflow-y:auto}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">👑 KuponKrali</div>
-  <div class="bakiye">💰 <span id="bakiye">1000</span> puan</div>
-</header>
-
+<header><div class="logo">👑 KuponKrali</div><div class="bakiye">💰 <span id="bakiye">1000</span> puan</div></header>
+<div id="saat"></div>
 <div id="uyeKutu">
-  <div id="uyeDurum">👑 Üye Girişi</div>
-  <input id="uyeMail" type="email" placeholder="E-posta">
-  <input id="uyeSifre" type="password" placeholder="Şifre (en az 6 karakter)">
-  <div class="uyeSatir" id="uyeDugmeler">
-    <button onclick="uyeKayit()">Kayıt Ol</button>
-    <button onclick="uyeGiris()">Giriş Yap</button>
-  </div>
-  <button id="uyeCikis" onclick="uyeCikisYap()">Çıkış Yap</button>
+<div id="uyeDurum">👑 Üye Girişi</div>
+<input id="uyeMail" type="email" placeholder="E-posta">
+<input id="uyeSifre" type="password" placeholder="Şifre (en az 6 karakter)">
+<div class="uyeSatir" id="uyeDugmeler"><button onclick="uyeKayit()">Kayıt Ol</button><button onclick="uyeGiris()">Giriş Yap</button></div>
+<button id="sifreUnuttum" onclick="sifreUnuttum()">Şifremi Unuttum</button>
+<button id="uyeCikis" onclick="uyeCikisYap()">Çıkış Yap</button>
 </div>
-
 <nav id="menu">
-  <a href="#bulten"><span>📋</span>Bülten</a>
-  <a href="#canliBolum"><span>🔴</span>Canlı</a>
-  <a href="#populerBolum"><span>🔥</span>Popüler</a>
-  <a href="#liderBolum"><span>🏆</span>Liderlik</a>
-  <a href="#kuponBolum"><span>🎟️</span>Kuponlarım</a>
+<a id="menu-bulten" class="secili" onclick="sayfaSec('bulten')"><span>📋</span>Bülten</a>
+<a id="menu-canli" onclick="sayfaSec('canli')"><span>🔴</span>Canlı</a>
+<a id="menu-populer" onclick="sayfaSec('populer')"><span>🔥</span>Popüler</a>
+<a id="menu-lider" onclick="sayfaSec('lider')"><span>🏆</span>Liderlik</a>
+<a id="menu-kuponlarim" onclick="sayfaSec('kuponlarim')"><span>🎟️</span>Kuponlarım</a>
 </nav>
-
-<div id="vitrin"></div>
-
-<button id="banko" onclick="bankoDoldur()">🏆 Günün Bankosu - Tek Tıkla Doldur</button>
-
-<div id="ligDugmeler">
-  <button class="ligDugme secili" onclick="ligSec(0, this)">🌍 Tümü</button>
-  <button class="ligDugme" onclick="ligSec(203, this)">🇹🇷 Türkiye</button>
-  <button class="ligDugme" onclick="ligSec(39, this)">🏴 İngiltere</button>
-  <button class="ligDugme" onclick="ligSec(140, this)">🇪🇸 İspanya</button>
-  <button class="ligDugme" onclick="ligSec(78, this)">🇩🇪 Almanya</button>
-  <button class="ligDugme" onclick="ligSec(135, this)">🇮🇹 İtalya</button>
-  <button class="ligDugme" onclick="ligSec(61, this)">🇫🇷 Fransa</button>
-</div>
-
 <div id="bildirim"></div>
 
-<div class="lig" id="canliBolum">🔴 Canlı Maçlar</div>
-<div id="canli"><div class="populerSatir">⏳ Canlı maçlar yükleniyor...</div></div>
-
-<div class="lig" id="populerBolum">🔥 En Çok Oynanan Bahisler</div>
-<div id="populer"></div>
-<div class="lig" id="bulten">📋 Bülten</div>
-<div id="maclar"><div class="durum">⏳ Maçlar yükleniyor...</div></div>
-
-<div class="lig" id="liderBolum">🏆 Liderlik Tablosu</div>
-<div id="liderlik"></div>
-
-<div class="lig" id="kuponBolum">🎟️ Kuponlarım</div>
-<div id="kuponlarim"></div>
-
-<div id="kupon">
-  <div id="kuponBilgi">Kuponunuz boş, oran seçiniz 👑</div>
-  <div class="kuponSatir">
-    <input id="miktar" type="number" value="50" min="10">
-    <button id="oyna" disabled onclick="kuponOyna()">Kuponu Oyna</button>
-  </div>
+<section id="sayfa-bulten">
+<div class="araclar">
+<input id="arama" placeholder="🔍 Takım, lig, maç ara...">
+<div class="sekmeler" id="sporlar"></div>
+<div class="sekmeler" id="ligler"></div>
 </div>
+<div id="vitrin"></div>
+<button id="banko" onclick="bankoDoldur()">🏆 Günün Bankosu - Tek Tıkla Doldur</button>
+<div class="araclar"><div class="sekmeler">
+<button class="sekme" onclick="cark()">🎡 Şans Çarkı</button>
+<button class="sekme" onclick="seviye()">⭐ Seviyem</button>
+<button class="sekme" onclick="paylas()">📤 Kuponu Paylaş</button>
+</div></div>
+<div class="lig">📋 Bülten</div>
+<div id="sutunBaslik"></div>
+<div id="maclar"><div class="durum">⏳ Maçlar yükleniyor...</div></div>
+</section>
+
+<section id="sayfa-canli" class="gizli">
+<div class="lig">🔴 Canlı Maçlar</div>
+<div id="canliBaslik"></div>
+<div id="canli"><div class="durum">⏳ Canlı maçlar yükleniyor...</div></div>
+</section>
+
+<section id="sayfa-populer" class="gizli"><div class="lig">🔥 En Çok Oynanan Bahisler</div><div id="populer"></div></section>
+<section id="sayfa-lider" class="gizli"><div class="lig">🏆 Liderlik Tablosu</div><div id="liderlik"></div></section>
+<section id="sayfa-kuponlarim" class="gizli"><div class="lig">🎟️ Kuponlarım</div><div id="kuponlarim"></div></section>
+
+<aside id="kupon">
+<div class="lig" style="padding:0 0 10px">🎟️ İddaa Kuponum</div>
+<div id="kuponBilgi">Kuponunuzda maç bulunmamaktadır 👑</div>
+<div class="kuponSatir"><input id="miktar" type="number" value="50" min="10"><button id="oyna" disabled onclick="kuponOyna()">Kuponu Oyna</button></div>
+</aside>
 
 <script>
-const API_ANAHTAR = "eedb4a44-d692-4e58-958d-e6ce7a51d514";
-const LIGLER = [203, 39, 140, 78, 135, 61, 2, 3, 88, 94, 144, 179, 40,
-                71, 128, 253, 307, 262, 98, 292, 188,
-                197, 210, 286, 119, 103, 113, 106, 345, 218, 207,
-                283, 172, 271, 383, 233, 200, 288,
-                239, 265, 281, 242, 268, 250,
-                169, 323, 301, 305, 290];
+const API_ANAHTAR="eedb4a44-d692-4e58-958d-e6ce7a51d514";
+const SPORLAR=[
+{ad:"Futbol",ikon:"⚽",sutunlar:["1","X","2","Alt 2.5","Üst 2.5","KG Var","KG Yok"]},
+{ad:"Basketbol",ikon:"🏀",sutunlar:["1","2","H1","H2","Alt","Üst","1. Yarı"]},
+{ad:"Tenis",ikon:"🎾",sutunlar:["1","2","H1","H2","Alt","Üst","1. Set"]},
+{ad:"Voleybol",ikon:"🏐",sutunlar:["1","2","H1","H2","Alt","Üst","1. Set"]},
+{ad:"Hentbol",ikon:"🤾",sutunlar:["1","X","2","H1","H2","Alt","Üst"]},
+{ad:"Buz Hokeyi",ikon:"🏒",sutunlar:["1","X","2","Alt","Üst","KG Var","KG Yok"]},
+{ad:"Amerikan Futbolu",ikon:"🏈",sutunlar:["1","2","H1","H2","Alt","Üst","1. Yarı"]}
+];
+const LIGLER=[[0,"🌍 Tümü"],[203,"🇹🇷 Türkiye"],[39,"🏴 İngiltere"],[140,"🇪🇸 İspanya"],[78,"🇩🇪 Almanya"],[135,"🇮🇹 İtalya"],[61,"🇫🇷 Fransa"]];
+let bakiye=parseInt(localStorage.getItem("kk_bakiye")||"1000");
+let kuponlar=JSON.parse(localStorage.getItem("kk_kuponlar")||"[]");
+let secimler={},maclar=[],canlilar=[],seciliLig=0,seciliSpor=SPORLAR[0],aramaYazi="";
 
-let bakiye = parseInt(localStorage.getItem("kk_bakiye") || "1000");
-let kuponlar = JSON.parse(localStorage.getItem("kk_kuponlar") || "[]");
-let secimler = {};
-let maclar = [];
-let seciliLig = 0;
+function bildirimGoster(y){const b=document.getElementById("bildirim");b.textContent=y;b.style.display="block";setTimeout(()=>b.style.display="none",4000)}
+function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar))}
+function saatGuncelle(){document.getElementById("saat").textContent="📅 "+new Date().toLocaleString("tr-TR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+saatGuncelle();setInterval(saatGuncelle,1000);
+function gunlukBonus(){const bugun=new Date().toLocaleDateString("en-CA");if(localStorage.getItem("kk_bonus")!==bugun){localStorage.setItem("kk_bonus",bugun);bakiye+=100;kaydet();setTimeout(()=>bildirimGoster("🎁 Günlük bonus! +100 puan 👑"),600)}}
+async function apiGetir(yol){const r=await fetch("https://football-highlights-api.p.rapidapi.com/"+yol,{headers:{"x-rapidapi-key":API_ANAHTAR,"x-rapidapi-host":"football-highlights-api.p.rapidapi.com"}});const v=await r.json();return v.data||[]}
+function tarihYazi(g){const t=new Date();t.setDate(t.getDate()+g);return t.toLocaleDateString("en-CA")}
+function oranUret(id){const f=(id%90)/100,f2=(id%50)/100;return{"1":+(1.60+f).toFixed(2),"X":3.30,"2":+(3.90-f).toFixed(2),"Alt 2.5":+(1.85+f2).toFixed(2),"Üst 2.5":+(2.05-f2).toFixed(2),"KG Var":+(1.75+f2).toFixed(2),"KG Yok":+(2.00-f2).toFixed(2)}}
+function macCevir(f){return{id:f.id,ligId:({"Turkey":203,"England":39,"Spain":140,"Germany":78,"Italy":135,"France":61}[f.country.name]||0),tarih:f.date,lig:f.league.name+" ("+f.country.name+")",saat:new Date(f.date).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),ev:f.homeTeam.name,dep:f.awayTeam.name,oranlar:oranUret(f.id),dakika:f.state.clock,skor:(f.state.score&&f.state.score.current)||"0 - 0"}}
+async function maclariYukle(){
+const bugun=tarihYazi(0),o=JSON.parse(localStorage.getItem("kk_maclar9")||"null");
+if(o&&o.tarih===bugun&&o.maclar.length){maclar=o.maclar;ciz();return}
+try{let hepsi=[];for(let g=0;g<3;g++){const f=await apiGetir("matches?date="+tarihYazi(g)+"&timezone=Europe/Istanbul&limit=100");hepsi=hepsi.concat(f.filter(x=>x.state.description==="Not started").map(macCevir))}
+hepsi.sort((a,b)=>new Date(a.tarih)-new Date(b.tarih));maclar=hepsi;
+if(maclar.length)localStorage.setItem("kk_maclar9",JSON.stringify({tarih:bugun,maclar:maclar}));ciz()}
+catch(e){document.getElementById("maclar").innerHTML='<div class="durum">❌ Maçlar yüklenemedi. Anahtarınızı kontrol ediniz.</div>'}}
+async function canlilariYukle(){
+try{const f=await apiGetir("matches?date="+tarihYazi(0)+"&timezone=Europe/Istanbul&limit=100");
+canlilar=f.filter(x=>!["Not started","Finished","Postponed"].includes(x.state.description)).map(macCevir);ciz()}
+catch(e){canlilar=[];ciz()}}
 
-function bildirimGoster(yazi) {
-  const b = document.getElementById("bildirim");
-  b.textContent = yazi;
-  b.style.display = "block";
-  setTimeout(() => { b.style.display = "none"; }, 4000);
-}
+function sayfaSec(ad){["bulten","canli","populer","lider","kuponlarim"].forEach(x=>{document.getElementById("sayfa-"+x).classList.toggle("gizli",x!==ad);document.getElementById("menu-"+x).classList.toggle("secili",x===ad)});window.scrollTo(0,0)}
+function sporSec(i){seciliSpor=SPORLAR[i];ciz();if(i!==0)bildirimGoster("⏳ "+seciliSpor.ad+" verisi yakında ekleniyor 👑")}
+function ligSec(id){seciliLig=id;ciz()}
+document.getElementById("arama").addEventListener("input",e=>{aramaYazi=e.target.value.toLocaleLowerCase("tr");ciz()});
+function baslikCiz(id,sutunlar){document.getElementById(id).innerHTML='<div class="baslikSatir"><span style="text-align:left">Maç</span>'+sutunlar.map(s=>"<span>"+s+"</span>").join("")+"</div>"}
+function oranKutusu(m,tip){const v=m.oranlar[tip];return v?'<button class="oran '+(secimler[m.id]===tip?"secili":"")+'" onclick="sec('+m.id+',\''+tip+'\')"><small>'+tip+"</small>"+v.toFixed(2)+"</button>":'<button class="oran" disabled>-</button>'}
+function macSatiri(m,canliMi){return '<div class="macSatir"><div class="macBilgi">'+(canliMi?'<span class="canliYazi">🔴 '+m.dakika+"'</span> <span class=\"skor\">"+m.skor+"</span>":"🕐 "+m.saat)+"<br><b>"+m.ev+" - "+m.dep+"</b><small>"+m.lig+"</small></div>"+SPORLAR[0].sutunlar.map(t=>oranKutusu(m,t)).join("")+"</div>"}
+function tumMaclar(){const h={};maclar.concat(canlilar).forEach(m=>h[m.id]=m);return h}
+function sec(id,tip){if(secimler[id]===tip)delete secimler[id];else secimler[id]=tip;ciz()}
+function toplamOran(){const h=tumMaclar();return Object.entries(secimler).reduce((t,[id,tip])=>t*h[id].oranlar[tip],1)}
+function bankoDoldur(){if(!maclar.length){bildirimGoster("⏳ Maçlar henüz yüklenmedi 👑");return}
+const adaylar=maclar.map(m=>({id:m.id,tip:m.oranlar["1"]<=m.oranlar["2"]?"1":"2",deger:Math.min(m.oranlar["1"],m.oranlar["2"])})).sort((a,b)=>a.deger-b.deger);
+secimler={};adaylar.slice(0,3).forEach(a=>secimler[a.id]=a.tip);ciz();bildirimGoster("🏆 Günün Bankosu dolduruldu! 👑")}
 
-function kaydet() {
-  localStorage.setItem("kk_bakiye", bakiye);
-  localStorage.setItem("kk_kuponlar", JSON.stringify(kuponlar));
-}
-
-function gunlukBonus() {
-  const bugun = new Date().toLocaleDateString("en-CA");
-  if (localStorage.getItem("kk_bonus") !== bugun) {
-    localStorage.setItem("kk_bonus", bugun);
-    bakiye += 100;
-    kaydet();
-    setTimeout(() =>
-      bildirimGoster("🎁 Günlük bonus! +100 puan bakiyenize eklendi 👑"), 600);
-  }
-}
-
-async function apiGetir(yol) {
-  const r = await fetch("https://soccer.highlightly.net/" + yol,
-    { headers: { "x-rapidapi-key": API_ANAHTAR, "x-rapidapi-host": "football-highlights-api.p.rapidapi.com" } });
-  const veri = await r.json();
-  return veri.data || [];
-}
-
-function tarihYazi(gunEkle) {
-  const t = new Date();
-  t.setDate(t.getDate() + gunEkle);
-  return t.toLocaleDateString("en-CA");
-}
-
-function oranUret(id) {
-  const fark = (id % 90) / 100;
-  const fark2 = (id % 50) / 100;
-  return {
-    "1": +(1.60 + fark).toFixed(2),
-    "X": 3.30,
-    "2": +(3.90 - fark).toFixed(2),
-    "Alt 2.5": +(1.85 + fark2).toFixed(2),
-    "Üst 2.5": +(2.05 - fark2).toFixed(2),
-    "KG Var": +(1.75 + fark2).toFixed(2),
-    "KG Yok": +(2.00 - fark2).toFixed(2)
-  };
-}
-
-async function gunMaclari(tarih) {
-  const fikstur = await apiGetir("matches?date=" + tarih + "&timezone=Europe/Istanbul&limit=100");
-  const uygun = fikstur.filter(f => f.state.description === "Not started");
-  return uygun.map(f => ({
-    id: f.id,
-    ligId: ({"Turkey":203,"England":39,"Spain":140,"Germany":78,"Italy":135,"France":61}[f.country.name]||0),
-    tarih: f.date,
-    lig: f.league.name + " (" + f.country.name + ")",
-    saat: new Date(f.date).toLocaleString("tr-TR",
-          { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
-    ev: f.homeTeam.name,
-    dep: f.awayTeam.name,
-    oranlar: oranUret(f.id)
-  }));
-}
-
-async function maclariYukle() {
-  const bugun = tarihYazi(0);
-  const onbellek = JSON.parse(localStorage.getItem("kk_maclar11") || "null");
-  if (onbellek && onbellek.tarih === bugun && onbellek.maclar.length) {
-    maclar = onbellek.maclar;
-    ciz();
-    return;
-  }
-  try {
-    let hepsi = [];
-    for (let gun = 0; gun < 3; gun++) {
-      const gununkiler = await gunMaclari(tarihYazi(gun));
-      hepsi = hepsi.concat(gununkiler);
-    }
-    hepsi.sort((a, b) => new Date(a.tarih) - new Date(b.tarih));
-    maclar = hepsi;
-    if (maclar.length)
-      localStorage.setItem("kk_maclar11",
-        JSON.stringify({ tarih: bugun, maclar: maclar }));
-    ciz();
-  } catch (e) {
-    document.getElementById("maclar").innerHTML =
-      `<div class="durum">❌ Maçlar yüklenemedi. Anahtarınızı kontrol ediniz.</div>`;
-  }
-}
-
-async function canlilariYukle() {
-  try {
-    const onbellek = JSON.parse(localStorage.getItem("kk_canli2") || "null");
-    let liste;
-    if (onbellek && Date.now() - onbellek.zaman < 5 * 60 * 1000) {
-      liste = onbellek.liste;
-    } else {
-      const hepsi = await apiGetir("matches?date=" + tarihYazi(0) + "&timezone=Europe/Istanbul&limit=100");
-      liste = hepsi
-        .filter(f => !["Not started","Finished","Postponed"].includes(f.state.description))
-        .slice(0, 5)
-        .map(f => ({
-          dakika: f.state.clock,
-          ev: f.homeTeam.name,
-          dep: f.awayTeam.name,
-          skor: (f.state.score && f.state.score.current) || "0 - 0"
-        }));
-      localStorage.setItem("kk_canli2",
-        JSON.stringify({ zaman: Date.now(), liste: liste }));
-    }
-    document.getElementById("canli").innerHTML = liste.length
-      ? liste.map(m =>
-          `<div class="canliSatir">
-             <span><span class="dakika">${m.dakika}'</span> ${m.ev} - ${m.dep}</span>
-             <span class="skor">${m.skor}</span></div>`).join("")
-      : `<div class="populerSatir">Şu an canlı maç bulunmuyor ⚽</div>`;
-  } catch (e) {
-    document.getElementById("canli").innerHTML =
-      `<div class="populerSatir">Şu an canlı maç bulunmuyor ⚽</div>`;
-  }
-}
-
-function ligSec(id, dugme) {
-  seciliLig = id;
-  document.querySelectorAll(".ligDugme").forEach(d => d.classList.remove("secili"));
-  dugme.classList.add("secili");
-  ciz();
-}
-
-function bankoDoldur() {
-  if (!maclar.length) {
-    bildirimGoster("⏳ Maçlar henüz yüklenmedi, biraz bekleyiniz 👑");
-    return;
-  }
-  const adaylar = maclar.map((m, i) => ({
-    i: i,
-    tip: m.oranlar["1"] <= m.oranlar["2"] ? "1" : "2",
-    deger: Math.min(m.oranlar["1"], m.oranlar["2"])
-  }));
-  adaylar.sort((a, b) => a.deger - b.deger);
-  secimler = {};
-  adaylar.slice(0, 3).forEach(a => { secimler[a.i] = a.tip; });
-  ciz();
-  bildirimGoster("🏆 Günün Bankosu dolduruldu! Bol şanslar 👑");
-}
-
-function tahminTuttu(tahmin, ev, dep) {
-  if (tahmin === "1") return ev > dep;
-  if (tahmin === "X") return ev === dep;
-  if (tahmin === "2") return ev < dep;
-  if (tahmin === "Alt 2.5") return ev + dep <= 2;
-  if (tahmin === "Üst 2.5") return ev + dep >= 3;
-  if (tahmin === "KG Var") return ev > 0 && dep > 0;
-  if (tahmin === "KG Yok") return ev === 0 || dep === 0;
-  return false;
-}
-
-function oranDugmeleri(m, i, tipler) {
-  return `<div class="oranlar">` + tipler.map(tip =>
-    `<button class="oran ${secimler[i] === tip ? "secili" : ""}"
-       onclick="sec(${i},'${tip}')">
-       <small>${tip}</small>${m.oranlar[tip].toFixed(2)}</button>`).join("") +
-    `</div>`;
-}
-
-function ciz() {
-  document.getElementById("bakiye").textContent = bakiye;
-  if (maclar.length) {
-    const v = maclar[0];
-    document.getElementById("vitrin").innerHTML =
-      `<div class="etiket">⭐ GÜNÜN MAÇI</div>
-       <div class="saat">🕐 ${v.saat} | ${v.lig}</div>
-       <div class="takimlar">${v.ev} - ${v.dep}</div>` +
-      oranDugmeleri(v, 0, ["1", "X", "2"]);
-    const populerler = maclar.slice(0, 3).map((m, i) => ({
-      m: m,
-      kez: (30000 - i * 4000 - (m.id % 900)).toLocaleString("tr-TR")
-    }));
-    document.getElementById("populer").innerHTML = populerler.map(p =>
-      `<div class="populerSatir">
-         <span class="kez">${p.kez} kez oynandı</span><br>
-         ⚽ <b>${p.m.ev} - ${p.m.dep}</b> | 1: ${p.m.oranlar["1"].toFixed(2)} |
-         X: ${p.m.oranlar["X"].toFixed(2)} | 2: ${p.m.oranlar["2"].toFixed(2)}
-       </div>`).join("");
-  }
-  const gosterilecek = maclar
-    .map((m, i) => ({ m: m, i: i }))
-    .filter(x => !seciliLig || x.m.ligId === seciliLig);
-  if (!gosterilecek.length) {
-    document.getElementById("maclar").innerHTML =
-      `<div class="durum">Bu ligde yakın maç bulunmuyor.</div>`;
-  } else {
-    let html = "", sonLig = "";
-    gosterilecek.forEach(x => {
-      const m = x.m, i = x.i;
-      if (m.lig !== sonLig) { html += `<div class="lig">⚽ ${m.lig}</div>`; sonLig = m.lig; }
-      html += `<div class="mac">
-        <div class="saat">🕐 ${m.saat}</div>
-        <div class="takimlar">${m.ev} - ${m.dep}</div>` +
-        oranDugmeleri(m, i, ["1", "X", "2"]) +
-        oranDugmeleri(m, i, ["Alt 2.5", "Üst 2.5", "KG Var", "KG Yok"]) +
-        `</div>`;
-    });
-    document.getElementById("maclar").innerHTML = html;
-  }
-  const liderler = [
-    { ad: "Sen 👑", puan: bakiye, ben: true },
-    { ad: "Ahmet", puan: 1240 },
-    { ad: "Mehmet", puan: 1180 },
-    { ad: "Ayşe", puan: 1090 },
-    { ad: "Fatma", puan: 970 },
-    { ad: "Mustafa", puan: 860 }
-  ].sort((a, b) => b.puan - a.puan);
-  document.getElementById("liderlik").innerHTML = liderler.map((l, i) =>
-    `<div class="liderSatir ${l.ben ? "ben" : ""}">
-       <span>${i + 1}. ${l.ad}</span><span>${l.puan} puan</span></div>`).join("");
-  document.getElementById("kuponlarim").innerHTML = kuponlar.length
-    ? kuponlar.map(k => {
-        const durumYazi = k.durum === "kazandi"
-          ? `🏆 <b>Kazandınız! +${Math.round(k.miktar * k.toplamOran)} puan</b>`
-          : k.durum === "kaybetti"
-          ? `❌ <b>Kupon tutmadı</b>`
-          : `⏳ Sonuç bekleniyor`;
-        return `<div class="kuponKart ${k.durum || ""}">${k.secimler.map(s =>
-          `${s.sonuc === "kazandi" ? "✅" : s.sonuc === "kaybetti" ? "❌" : s.canli ? "🔴" : "⚽"} ${s.mac}` +
-          `${s.skor ? " (" + s.skor + (s.canli ? " canlı" : "") + ")" : ""} → <b>${s.tahmin}</b> (${s.oran.toFixed(2)})`
-        ).join("<br>")}
-        <br>💰 Miktar: ${k.miktar} | Toplam oran: ${k.toplamOran.toFixed(2)} |
-        Kazanç: <b>${Math.round(k.miktar * k.toplamOran)}</b> puan
-        <br>Durum: ${durumYazi}</div>`;
-      }).join("")
-    : `<div class="kuponKart">Henüz kuponunuz bulunmuyor 👑</div>`;
-  kuponGuncelle();
-}
-
-function sec(i, tip) {
-  if (secimler[i] === tip) delete secimler[i];
-  else secimler[i] = tip;
-  ciz();
-}
-
-function toplamOran() {
-  return Object.entries(secimler)
-    .reduce((t, [i, tip]) => t * maclar[i].oranlar[tip], 1);
-}
-
-function kuponGuncelle() {
-  const adet = Object.keys(secimler).length;
-  const miktar = parseInt(document.getElementById("miktar").value) || 0;
-  const bilgi = document.getElementById("kuponBilgi");
-  const dugme = document.getElementById("oyna");
-  if (!adet) {
-    bilgi.textContent = "Kuponunuz boş, oran seçiniz 👑";
-    dugme.disabled = true;
-    return;
-  }
-  const oran = toplamOran();
-  bilgi.innerHTML = `🎟️ ${adet} maç | Toplam oran: <b>${oran.toFixed(2)}</b> | ` +
-                    `Kazanç: <b>${Math.round(miktar * oran)}</b> puan`;
-  dugme.disabled = miktar < 10 || miktar > bakiye;
-}
-
-document.getElementById("miktar").addEventListener("input", kuponGuncelle);
-
-function kuponOyna() {
-  const miktar = parseInt(document.getElementById("miktar").value);
-  kuponlar.unshift({
-    miktar: miktar,
-    toplamOran: toplamOran(),
-    durum: "bekliyor",
-    odendi: false,
-    secimler: Object.entries(secimler).map(([i, tip]) => ({
-      macId: maclar[i].id,
-      mac: maclar[i].ev + " - " + maclar[i].dep,
-      tahmin: tip,
-      oran: maclar[i].oranlar[tip]
-    }))
-  });
-  bakiye -= miktar;
-  secimler = {};
-  kaydet();
-  ciz();
-  bildirimGoster("✅ Kuponunuz başarıyla oluşturuldu. Bol şanslar dileriz! 👑");
-}
-
-gunlukBonus();
-ciz();
-maclariYukle();
-canlilariYukle();
+function ciz(){
+document.getElementById("bakiye").textContent=bakiye;
+document.getElementById("sporlar").innerHTML=SPORLAR.map((s,i)=>'<button class="sekme '+(s===seciliSpor?"secili":"")+'" onclick="sporSec('+i+')">'+s.ikon+" "+s.ad+"</button>").join("");
+document.getElementById("ligler").innerHTML=LIGLER.map(l=>'<button class="sekme '+(seciliLig===l[0]?"secili":"")+'" onclick="ligSec('+l[0]+')">'+l[1]+"</button>").join("");
+baslikCiz("sutunBaslik",seciliSpor.sutunlar);baslikCiz("canliBaslik",SPORLAR[0].sutunlar);
+if(maclar.length){const v=maclar[0];document.getElementById("vitrin").innerHTML='<div class="etiket">⭐ GÜNÜN MAÇI</div><div>🕐 '+v.saat+" | "+v.lig+'</div><h2 style="margin:12px 0">'+v.ev+" - "+v.dep+'</h2><div style="display:flex;gap:8px">'+["1","X","2"].map(t=>'<span style="flex:1">'+oranKutusu(v,t).replace('class="oran','style="width:100%" class="oran')+"</span>").join("")+"</div>";
+document.getElementById("populer").innerHTML=maclar.slice(0,3).map((m,i)=>'<div class="satir">'+(30000-i*4000-(m.id%900)).toLocaleString("tr-TR")+" kez oynandı<br>⚽ <b>"+m.ev+" - "+m.dep+"</b> | 1: "+m.oranlar["1"].toFixed(2)+" | X: "+m.oranlar["X"].toFixed(2)+" | 2: "+m.oranlar["2"].toFixed(2)+"</div>").join("")}
+if(seciliSpor.ad!=="Futbol"){document.getElementById("maclar").innerHTML='<div class="durum">'+seciliSpor.ikon+" "+seciliSpor.ad+" verisi yakında ekleniyor 👑</div>"}
+else{const liste=maclar.filter(m=>(!seciliLig||m.ligId===seciliLig)&&(!aramaYazi||(m.ev+" "+m.dep+" "+m.lig).toLocaleLowerCase("tr").includes(aramaYazi)));
+if(!liste.length)document.getElementById("maclar").innerHTML='<div class="durum">Maç bulunmuyor.</div>';
+else{let html="",son="";liste.forEach(m=>{if(m.lig!==son){html+='<div class="lig">⚽ '+m.lig+"</div>";son=m.lig}html+=macSatiri(m,false)});document.getElementById("maclar").innerHTML=html}}
+document.getElementById("canli").innerHTML=canlilar.length?canlilar.map(m=>macSatiri(m,true)).join(""):'<div class="durum">Şu an canlı maç bulunmuyor ⚽</div>';
+const liderler=[{ad:"Sen 👑",puan:bakiye,ben:true},{ad:"Ahmet",puan:1240},{ad:"Mehmet",puan:1180},{ad:"Ayşe",puan:1090},{ad:"Fatma",puan:970},{ad:"Mustafa",puan:860}].sort((a,b)=>b.puan-a.puan);
+document.getElementById("liderlik").innerHTML=liderler.map((l,i)=>'<div class="satir liderSatir '+(l.ben?"ben":"")+'"><span>'+(i+1)+". "+l.ad+"</span><span>"+l.puan+" puan</span></div>").join("");
+document.getElementById("kuponlarim").innerHTML=kuponlar.length?kuponlar.map(k=>'<div class="satir kuponKart '+(k.durum||"")+'">'+k.secimler.map(s=>(s.sonuc==="kazandi"?"✅":s.sonuc==="kaybetti"?"❌":"⚽")+" "+s.mac+" → <b>"+s.tahmin+"</b> ("+s.oran.toFixed(2)+")").join("<br>")+"<br>💰 Miktar: "+k.miktar+" | Toplam oran: "+k.toplamOran.toFixed(2)+" | Kazanç: <b>"+Math.round(k.miktar*k.toplamOran)+"</b> puan<br>Durum: "+(k.durum==="kazandi"?"🏆 Kazandınız!":k.durum==="kaybetti"?"❌ Kupon tutmadı":"⏳ Sonuç bekleniyor")+"</div>").join(""):'<div class="satir kuponKart">Henüz kuponunuz bulunmuyor 👑</div>';
+kuponGuncelle()}
+function kuponGuncelle(){const adet=Object.keys(secimler).length,miktar=parseInt(document.getElementById("miktar").value)||0,bilgi=document.getElementById("kuponBilgi"),d=document.getElementById("oyna"),h=tumMaclar();
+if(!adet){bilgi.textContent="Kuponunuzda maç bulunmamaktadır 👑";d.disabled=true;return}
+const oran=toplamOran();bilgi.innerHTML=Object.entries(secimler).map(([id,tip])=>"⚽ "+h[id].ev+" - "+h[id].dep+" → <b>"+tip+"</b> ("+h[id].oranlar[tip].toFixed(2)+")").join("<br>")+"<br>🎟️ "+adet+" maç | Toplam oran: <b>"+oran.toFixed(2)+"</b> | Kazanç: <b>"+Math.round(miktar*oran)+"</b> puan";
+d.disabled=miktar<10||miktar>bakiye}
+document.getElementById("miktar").addEventListener("input",kuponGuncelle);
+function kuponOyna(){const miktar=parseInt(document.getElementById("miktar").value),h=tumMaclar();
+kuponlar.unshift({miktar:miktar,toplamOran:toplamOran(),durum:"bekliyor",odendi:false,secimler:Object.entries(secimler).map(([id,tip])=>({macId:+id,mac:h[id].ev+" - "+h[id].dep,tahmin:tip,oran:h[id].oranlar[tip]}))});
+bakiye-=miktar;secimler={};kaydet();ciz();bildirimGoster("✅ Kuponunuz oluşturuldu. Bol şanslar! 👑")}
+function cark(){const bugun=new Date().toLocaleDateString("en-CA");if(localStorage.getItem("kk_cark")===bugun){bildirimGoster("🎡 Çarkı bugün çevirdiniz 👑");return}localStorage.setItem("kk_cark",bugun);const o=[10,25,50,50,100,250][Math.floor(Math.random()*6)];bakiye+=o;kaydet();ciz();bildirimGoster("🎡 Çarktan +"+o+" puan 👑")}
+function seviye(){bildirimGoster("Seviyeniz: "+(bakiye>=5000?"👑 Kral":bakiye>=2500?"🏆 Usta":bakiye>=1500?"⭐ Pro":"⚽ Çaylak")+" | "+bakiye+" puan")}
+async function paylas(){const y="👑 KuponKrali kuponum: "+document.getElementById("kuponBilgi").textContent;try{if(navigator.share)await navigator.share({text:y});else{await navigator.clipboard.writeText(y);bildirimGoster("📤 Kupon kopyalandı 👑")}}catch(e){}}
+gunlukBonus();ciz();maclariYukle();canlilariYukle();
 </script>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const sb = supabase.createClient(
-  "https://onxrgzgmgcqyvuvvsruq.supabase.co",
-  "sb_publishable_AXeTMaTmW0i9BmAAqpAA8A_xv_ZNHpx"
-);
-async function uyeKayit() {
-  const { error } = await sb.auth.signUp({
-    email: document.getElementById("uyeMail").value,
-    password: document.getElementById("uyeSifre").value
-  });
-  bildirimGoster(error ? "❌ " + error.message : "✅ Kayıt oldun, şimdi giriş yap 👑");
-}
-async function uyeGiris() {
-  const { error } = await sb.auth.signInWithPassword({
-    email: document.getElementById("uyeMail").value,
-    password: document.getElementById("uyeSifre").value
-  });
-  bildirimGoster(error ? "❌ " + error.message : "👑 Hoş geldin!");
-  uyeKontrol();
-}
-async function uyeCikisYap() {
-  await sb.auth.signOut();
-  uyeKontrol();
-}
-async function uyeKontrol() {
-  const { data } = await sb.auth.getUser();
-  const u = data.user;
-  document.getElementById("uyeDurum").textContent =
-    u ? "👑 Hoş geldin, " + u.email : "👑 Üye Girişi";
-  document.getElementById("uyeMail").style.display = u ? "none" : "block";
-  document.getElementById("uyeSifre").style.display = u ? "none" : "block";
-  document.getElementById("uyeDugmeler").style.display = u ? "none" : "flex";
-  document.getElementById("uyeCikis").style.display = u ? "block" : "none";
-}
+const sb=supabase.createClient("https://onxrgzgmgcqyvuvvsruq.supabase.co","sb_publishable_AXeTMaTmW0i9BmAAqpAA8A_xv_ZNHpx");
+async function uyeKayit(){const{error}=await sb.auth.signUp({email:uyeMail.value,password:uyeSifre.value});bildirimGoster(error?"❌ "+error.message:"✅ Kayıt oldun, şimdi giriş yap 👑")}
+async function uyeGiris(){const{error}=await sb.auth.signInWithPassword({email:uyeMail.value,password:uyeSifre.value});bildirimGoster(error?"❌ "+error.message:"👑 Hoş geldin!");uyeKontrol()}
+async function uyeCikisYap(){await sb.auth.signOut();uyeKontrol()}
+async function sifreUnuttum(){if(!uyeMail.value){bildirimGoster("Önce e-postanızı yazınız 👑");return}const{error}=await sb.auth.resetPasswordForEmail(uyeMail.value);bildirimGoster(error?"❌ "+error.message:"📩 Şifre yenileme e-postası gönderildi 👑")}
+async function uyeKontrol(){const{data}=await sb.auth.getUser(),u=data.user;
+uyeDurum.textContent=u?"👑 Hoş geldin, "+u.email:"👑 Üye Girişi";
+uyeMail.style.display=u?"none":"block";uyeSifre.style.display=u?"none":"block";
+uyeDugmeler.style.display=u?"none":"flex";sifreUnuttum.style.display=u?"none":"block";
+uyeCikis.style.display=u?"block":"none"}
 uyeKontrol();
 </script>
-<script>
-// ARAMA + BRANSLAR + PUAN DURUMU
-const kkBolum=document.createElement("div");
-kkBolum.innerHTML=`
-<div style="margin:12px">
-<input id="kkArama" placeholder="🔍 Takım, lig, maç ara..." style="width:100%;padding:14px;border-radius:12px;border:2px solid #f5c518;background:#161b22;color:#fff;font-size:16px">
-<div style="display:flex;gap:8px;overflow-x:auto;padding:12px 0">
-<button class="ligDugme secili" onclick="kkBrans('Futbol',this)">⚽ Futbol</button>
-<button class="ligDugme" onclick="kkBrans('Basketbol',this)">🏀 Basketbol</button>
-<button class="ligDugme" onclick="kkBrans('Tenis',this)">🎾 Tenis</button>
-<button class="ligDugme" onclick="kkBrans('Voleybol',this)">🏐 Voleybol</button>
-<button class="ligDugme" onclick="kkBrans('At Yarışı',this)">🐎 At Yarışı</button>
-</div></div>
-<div class="lig">📊 Puan Durumu</div>
-<div style="margin:0 12px;display:flex;gap:8px">
-<select id="kkLig" style="flex:1;padding:12px;border-radius:10px;background:#161b22;color:#fff;border:2px solid #30363d">
-<option value="203">🇹🇷 Türkiye Süper Lig</option><option value="39">🏴 İngiltere Premier Lig</option>
-<option value="140">🇪🇸 İspanya La Liga</option><option value="78">🇩🇪 Almanya Bundesliga</option>
-<option value="135">🇮🇹 İtalya Serie A</option><option value="61">🇫🇷 Fransa Ligue 1</option></select>
-<button onclick="kkPuan()" style="background:#f5c518;border:none;padding:12px 18px;border-radius:10px;font-weight:bold">Göster</button></div>
-<div id="kkPuanListe" style="margin-top:8px"></div>`;
-document.getElementById("menu").after(kkBolum);
-function kkBrans(ad,d){document.querySelectorAll("#menu + div .ligDugme").forEach(x=>x.classList.remove("secili"));d.classList.add("secili");if(ad!=="Futbol")bildirimGoster("⏳ "+ad+" yakında ekleniyor 👑");}
-document.getElementById("kkArama").addEventListener("input",e=>{
-const q=e.target.value.toLocaleLowerCase("tr");
-document.querySelectorAll("#maclar .mac").forEach(k=>{k.style.display=k.textContent.toLocaleLowerCase("tr").includes(q)?"block":"none";});
-});
-async function kkPuan(){
-document.getElementById("kkPuanListe").innerHTML='<div class="populerSatir">Puan durumu yakında ekleniyor 👑</div>';
-}
-</script><script>
-// PAKET 2
-const kk2=document.createElement("div");
-kk2.innerHTML=`
-<div style="margin:12px;display:flex;gap:8px;flex-wrap:wrap">
-<button class="ligDugme" onclick="kkCark()">🎡 Şans Çarkı</button>
-<button class="ligDugme" onclick="bankoDoldur()">🎟️ Hazır Kupon</button>
-<button class="ligDugme" onclick="kkPaylas()">📤 Kuponu Paylaş</button>
-<button class="ligDugme" onclick="kkSeviye()">⭐ Seviyem</button></div>`;
-document.getElementById("banko").after(kk2);
-const kkSifre=document.createElement("button");
-kkSifre.textContent="Şifremi Unuttum";
-kkSifre.style.cssText="width:100%;margin-top:8px;background:#21262d;color:#fff;border:2px solid #30363d;padding:12px;border-radius:10px;font-weight:bold";
-kkSifre.onclick=async()=>{
-const mail=document.getElementById("uyeMail").value;
-if(!mail){bildirimGoster("Önce e-postanızı yazınız 👑");return;}
-const {error}=await sb.auth.resetPasswordForEmail(mail);
-bildirimGoster(error?"❌ "+error.message:"📩 Şifre yenileme e-postası gönderildi 👑");
-};
-document.getElementById("uyeDugmeler").after(kkSifre);
-function kkCark(){
-const bugun=new Date().toLocaleDateString("en-CA");
-if(localStorage.getItem("kk_cark")===bugun){bildirimGoster("🎡 Çarkı bugün çevirdiniz, yarın tekrar 👑");return;}
-localStorage.setItem("kk_cark",bugun);
-const odul=[10,25,50,50,100,250][Math.floor(Math.random()*6)];
-bakiye+=odul;kaydet();ciz();
-bildirimGoster("🎡 Çarktan +"+odul+" puan kazandınız 👑");
-}
-function kkSeviye(){
-const s=bakiye>=5000?"👑 Kral":bakiye>=2500?"🏆 Usta":bakiye>=1500?"⭐ Pro":"⚽ Çaylak";
-bildirimGoster("Seviyeniz: "+s+" | "+bakiye+" puan");
-}
-async function kkPaylas(){
-const yazi="👑 KuponKrali kuponum: "+document.getElementById("kuponBilgi").textContent;
-try{if(navigator.share)await navigator.share({text:yazi});
-else{await navigator.clipboard.writeText(yazi);bildirimGoster("📤 Kupon kopyalandı 👑");}}
-catch(e){}
-}
-</script><script>
-// TARIH SAAT GUN
-const kkSaat=document.createElement("div");
-kkSaat.style.cssText="text-align:center;padding:10px;margin:12px;background:#161b22;border:2px solid #f5c518;border-radius:12px;font-weight:bold;color:#f5c518";
-document.querySelector("header").after(kkSaat);
-function kkSaatGuncelle(){
-kkSaat.textContent="📅 "+new Date().toLocaleString("tr-TR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-}
-kkSaatGuncelle();setInterval(kkSaatGuncelle,1000);
-</script></body>
+</body>
 </html>
