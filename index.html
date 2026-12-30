@@ -125,8 +125,10 @@ const LIGLER=[[0,"🌍 Tümü"],[203,"🇹🇷 Türkiye"],[39,"🏴 İngiltere"]
 let bakiye=parseInt(localStorage.getItem("kk_bakiye")||"1000");
 let kuponlar=JSON.parse(localStorage.getItem("kk_kuponlar")||"[]");
 let secimler={},maclar=[],canlilar=[],sporVeri={},seciliLig=0,seciliSpor=SPORLAR[0],aramaYazi="",apiHata="",apiToplam=0,yukleniyor="";
+window.uyeId=null;
 function bildirimGoster(y){const b=document.getElementById("bildirim");b.textContent=y;b.style.display="block";setTimeout(()=>b.style.display="none",5000)}
-function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar))}
+function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));
+if(window.uyeId&&window.sb)sb.from("profiller").upsert({id:window.uyeId,bakiye:bakiye,kuponlar:kuponlar}).then(()=>{})}
 function saatGuncelle(){document.getElementById("saat").textContent="📅 "+new Date().toLocaleString("tr-TR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 saatGuncelle();setInterval(saatGuncelle,1000);
 function gunlukBonus(){const bugun=new Date().toLocaleDateString("en-CA");if(localStorage.getItem("kk_bonus")!==bugun){localStorage.setItem("kk_bonus",bugun);bakiye+=100;kaydet();setTimeout(()=>bildirimGoster("🎁 Günlük bonus! +100 puan 👑"),600)}}
@@ -195,11 +197,10 @@ const skor=((m.state||{}).score||{}).current||"";
 const sonuc=tahminSonucu(s.tahmin,skor);
 if(sonuc!==null){s.sonuc=sonuc?"kazandi":"kaybetti";s.skor=skor}
 }})}
-let degisti=false;
 kuponlar.forEach(k=>{
 if(k.durum!=="bekliyor")return;
-if(k.secimler.some(s=>s.sonuc==="kaybetti")){k.durum="kaybetti";degisti=true;bildirimGoster("❌ Bir kuponunuz tutmadı 👑")}
-else if(k.secimler.every(s=>s.sonuc==="kazandi")){k.durum="kazandi";degisti=true;
+if(k.secimler.some(s=>s.sonuc==="kaybetti")){k.durum="kaybetti";bildirimGoster("❌ Bir kuponunuz tutmadı 👑")}
+else if(k.secimler.every(s=>s.sonuc==="kazandi")){k.durum="kazandi";
 if(!k.odendi){k.odendi=true;const kazanc=Math.round(k.miktar*k.toplamOran);bakiye+=kazanc;bildirimGoster("🏆 Kuponunuz tuttu! +"+kazanc+" puan 👑")}}
 });
 kaydet();ciz();}
@@ -255,16 +256,20 @@ gunlukBonus();ciz();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const sb=supabase.createClient("https://onxrgzgmgcqyvuvvsruq.supabase.co","sb_publishable_AXeTMaTmW0i9BmAAqpAA8A_xv_ZNHpx");
+window.sb=supabase.createClient("https://onxrgzgmgcqyvuvvsruq.supabase.co","sb_publishable_AXeTMaTmW0i9BmAAqpAA8A_xv_ZNHpx");
 async function uyeKayit(){const{error}=await sb.auth.signUp({email:uyeMail.value,password:uyeSifre.value});bildirimGoster(error?"❌ "+error.message:"✅ Kayıt oldun, şimdi giriş yap 👑")}
 async function uyeGiris(){const{error}=await sb.auth.signInWithPassword({email:uyeMail.value,password:uyeSifre.value});bildirimGoster(error?"❌ "+error.message:"👑 Hoş geldin!");uyeKontrol()}
-async function uyeCikisYap(){await sb.auth.signOut();uyeKontrol()}
+async function uyeCikisYap(){await sb.auth.signOut();window.uyeId=null;uyeKontrol()}
 async function sifreUnuttum(){if(!uyeMail.value){bildirimGoster("Önce e-postanızı yazınız 👑");return}const{error}=await sb.auth.resetPasswordForEmail(uyeMail.value);bildirimGoster(error?"❌ "+error.message:"📩 Şifre yenileme e-postası gönderildi 👑")}
 async function uyeKontrol(){const{data}=await sb.auth.getUser(),u=data.user;
 uyeDurum.textContent=u?"👑 Hoş geldin, "+u.email:"👑 Üye Girişi";
 uyeMail.style.display=u?"none":"block";uyeSifre.style.display=u?"none":"block";
 uyeDugmeler.style.display=u?"none":"flex";sifreUnuttum.style.display=u?"none":"block";
-uyeCikis.style.display=u?"block":"none"}
+uyeCikis.style.display=u?"block":"none";
+if(u&&window.uyeId!==u.id){window.uyeId=u.id;
+const{data:profil}=await sb.from("profiller").select("*").eq("id",u.id).maybeSingle();
+if(profil){bakiye=profil.bakiye;kuponlar=profil.kuponlar||[];localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));ciz();bildirimGoster("👑 Bakiyen hesabından geldi: "+bakiye+" puan")}
+else{kaydet();bildirimGoster("👑 Bakiyen hesabına kaydedildi: "+bakiye+" puan")}}}
 uyeKontrol();
 </script>
 </body>
