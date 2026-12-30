@@ -132,7 +132,7 @@ saatGuncelle();setInterval(saatGuncelle,1000);
 function gunlukBonus(){const bugun=new Date().toLocaleDateString("en-CA");if(localStorage.getItem("kk_bonus")!==bugun){localStorage.setItem("kk_bonus",bugun);bakiye+=100;kaydet();setTimeout(()=>bildirimGoster("🎁 Günlük bonus! +100 puan 👑"),600)}}
 async function apiGetir(yol){
 try{
-const r=await fetch("https://football-highlights-api.p.rapidapi.com/"+yol,{headers:{"x-rapidapi-key":API_ANAHTAR,"x-rapidapi-host":"football-highlights-api.p.rapidapi.com"}});
+const r=await fetch("https://soccer.highlightly.net/"+yol,{headers:{"x-rapidapi-key":API_ANAHTAR}});
 const v=await r.json();
 if(!v.data){apiHata="API diyor ki: "+(v.message||JSON.stringify(v).slice(0,200))+" (kod: "+r.status+")";return[]}
 apiToplam+=v.data.length;return v.data;
@@ -141,7 +141,7 @@ function tarihYazi(g){const t=new Date();t.setDate(t.getDate()+g);return t.toLoc
 function oranUret(id){const f=(id%90)/100,f2=(id%50)/100;return{"1":+(1.60+f).toFixed(2),"X":3.30,"2":+(3.90-f).toFixed(2),"Alt 2.5":+(1.85+f2).toFixed(2),"Üst 2.5":+(2.05-f2).toFixed(2),"KG Var":+(1.75+f2).toFixed(2),"KG Yok":+(2.00-f2).toFixed(2)}}
 function macCevir(f){return{id:f.id,ligId:({"Turkey":203,"England":39,"Spain":140,"Germany":78,"Italy":135,"France":61}[(f.country||{}).name]||0),tarih:f.date,lig:((f.league||{}).name||"Lig")+" ("+((f.country||{}).name||"")+")",saat:new Date(f.date).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),ev:(f.homeTeam||{}).name||"?",dep:(f.awayTeam||{}).name||"?",oranlar:oranUret(f.id),dakika:(f.state||{}).clock||"",skor:((f.state||{}).score||{}).current||"0 - 0"}}
 async function maclariYukle(){
-const o=JSON.parse(localStorage.getItem("kk_bulten2")||"null");
+const o=JSON.parse(localStorage.getItem("kk_bulten3")||"null");
 if(o&&Date.now()-o.zaman<6*60*60*1000&&o.maclar.length){maclar=o.maclar;ciz();return}
 let hepsi=[];
 for(let g=0;g<3&&hepsi.length<20;g++){
@@ -151,14 +151,14 @@ if(apiHata)break;
 }
 hepsi.sort((a,b)=>new Date(a.tarih)-new Date(b.tarih));
 maclar=hepsi;
-if(maclar.length)localStorage.setItem("kk_bulten2",JSON.stringify({zaman:Date.now(),maclar:maclar}));
+if(maclar.length)localStorage.setItem("kk_bulten3",JSON.stringify({zaman:Date.now(),maclar:maclar}));
 ciz();}
 async function canlilariYukle(){
-const o=JSON.parse(localStorage.getItem("kk_canli3")||"null");
+const o=JSON.parse(localStorage.getItem("kk_canli4")||"null");
 if(o&&Date.now()-o.zaman<5*60*1000){canlilar=o.liste;ciz();return}
 const f=await apiGetir("matches?date="+tarihYazi(0)+"&timezone=Europe/Istanbul&limit=100");
 canlilar=f.filter(x=>!["Not started","Finished","Postponed","Cancelled"].includes((x.state||{}).description)).map(macCevir);
-if(!apiHata)localStorage.setItem("kk_canli3",JSON.stringify({zaman:Date.now(),liste:canlilar}));
+if(!apiHata)localStorage.setItem("kk_canli4",JSON.stringify({zaman:Date.now(),liste:canlilar}));
 ciz();}
 function sayfaSec(ad){["bulten","canli","populer","lider","kuponlarim"].forEach(x=>{document.getElementById("sayfa-"+x).classList.toggle("gizli",x!==ad);document.getElementById("menu-"+x).classList.toggle("secili",x===ad)});window.scrollTo(0,0)}
 function sporSec(i){seciliSpor=SPORLAR[i];ciz();if(i!==0)bildirimGoster("⏳ "+seciliSpor.ad+" verisi yakında ekleniyor 👑")}
@@ -185,7 +185,7 @@ document.getElementById("populer").innerHTML=maclar.slice(0,3).map((m,i)=>'<div 
 }else vitrin.classList.add("gizli");
 if(seciliSpor.ad!=="Futbol"){document.getElementById("maclar").innerHTML='<div class="durum">'+seciliSpor.ikon+" "+seciliSpor.ad+" verisi yakında ekleniyor 👑</div>"}
 else{const liste=maclar.filter(m=>(!seciliLig||m.ligId===seciliLig)&&(!aramaYazi||(m.ev+" "+m.dep+" "+m.lig).toLocaleLowerCase("tr").includes(aramaYazi)));
-if(!liste.length)document.getElementById("maclar").innerHTML='<div class="durum">Maç bulunmuyor.<br>'+(apiHata?"❌ "+apiHata+"<br>Kota yenilenince maçlar kendiliğinden gelecek 👑":"API toplam "+apiToplam+" maç gönderdi, hepsi bitmiş ya da ertelenmiş görünüyor.")+"</div>";
+if(!liste.length)document.getElementById("maclar").innerHTML='<div class="durum">Maç bulunmuyor.<br>'+(apiHata?"❌ "+apiHata:"API toplam "+apiToplam+" maç gönderdi, hepsi bitmiş ya da ertelenmiş görünüyor.")+"</div>";
 else{let html="",son="";liste.forEach(m=>{if(m.lig!==son){html+='<div class="lig">⚽ '+m.lig+"</div>";son=m.lig}html+=macSatiri(m,false)});document.getElementById("maclar").innerHTML=html}}
 document.getElementById("canli").innerHTML=canlilar.length?canlilar.map(m=>macSatiri(m,true)).join(""):'<div class="durum">Şu an canlı maç bulunmuyor ⚽'+(apiHata?"<br>❌ "+apiHata:"")+"</div>";
 const liderler=[{ad:"Sen 👑",puan:bakiye,ben:true},{ad:"Ahmet",puan:1240},{ad:"Mehmet",puan:1180},{ad:"Ayşe",puan:1090},{ad:"Fatma",puan:970},{ad:"Mustafa",puan:860}].sort((a,b)=>b.puan-a.puan);
