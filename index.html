@@ -64,6 +64,7 @@ header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px;display:f
 .durum{text-align:center;padding:40px 20px;color:#8b949e;line-height:1.7}
 .gizli{display:none}
 #detay{position:fixed;inset:0;background:#0d1117;z-index:50;overflow-y:auto;padding-bottom:190px}
+#detay>*{max-width:820px;margin-left:auto;margin-right:auto}
 .detayUst{position:sticky;top:0;background:#161b22;border-bottom:2px solid #f5c518;padding:14px;display:flex;gap:12px;align-items:center;z-index:2}
 .detayUst button{background:#f5c518;border:none;border-radius:10px;padding:10px 14px;font-weight:bold;font-size:16px;cursor:pointer}
 .bolumBaslik{background:#0f3d3e;color:#f5c518;font-weight:bold;padding:12px 14px;margin-top:14px}
@@ -75,6 +76,7 @@ header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px;display:f
 .oranlar.uclu{grid-template-columns:repeat(3,1fr)}
 .oranlar.ikili{grid-template-columns:repeat(2,1fr)}
 .oranlar .oran{min-height:52px;padding:8px 4px;word-break:break-word}
+.oranlar .oran small{font-size:12px;margin-bottom:3px}
 @media(max-width:700px){
 body{padding-bottom:84px}
 .baslikSatir{display:none}
@@ -152,8 +154,29 @@ const LIGLER=[[0,"🌍 Tümü"],[203,"🇹🇷 Türkiye"],[39,"🏴 İngiltere"]
 let bakiye=parseInt(localStorage.getItem("kk_bakiye")||"1000");
 let kuponlar=JSON.parse(localStorage.getItem("kk_kuponlar")||"[]");
 let secimler={},maclar=[],canlilar=[],sporVeri={},seciliLig=0,seciliSpor=SPORLAR[0],aramaYazi="",apiHata="",apiToplam=0,yukleniyor="";
-let detayKayit={},detayMac=null;
+let detayKayit={},detayMac=null,oyuncuVeri={};
 window.uyeId=null;
+function oyuncuAdlari(v){
+const adlar=[];
+(function gez(x){
+if(!x||typeof x!=="object")return;
+if(Array.isArray(x)){x.forEach(gez);return}
+const ad=x.playerName||x.fullName||x.name;
+if(ad&&typeof ad==="string"&&(x.position||x.shirtNumber||x.jerseyNumber||x.number!==undefined||x.playerName))adlar.push(ad);
+Object.values(x).forEach(gez);
+})(v);
+return [...new Set(adlar)].slice(0,22);
+}
+async function oyuncuYukle(m){
+if(m.sporYol!=="football"||oyuncuVeri[m.id]!==undefined)return;
+oyuncuVeri[m.id]=null;
+try{
+const r=await fetch("https://sports.highlightly.net/football/lineups/"+m.hamId,{headers:{"x-rapidapi-key":API_ANAHTAR}});
+const v=await r.json();
+oyuncuVeri[m.id]=oyuncuAdlari(v);
+}catch(e){oyuncuVeri[m.id]=[]}
+if(detayMac&&detayMac.id===m.id&&!document.getElementById("detay").classList.contains("gizli"))detayAc(m.id);
+}
 function bildirimGoster(y){const b=document.getElementById("bildirim");b.textContent=y;b.style.display="block";setTimeout(()=>b.style.display="none",5000)}
 function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));
 if(window.uyeId&&window.sb)sb.from("profiller").upsert({id:window.uyeId,bakiye:bakiye,kuponlar:kuponlar}).then(()=>{})}
@@ -255,6 +278,8 @@ const adaylar=liste.map(m=>({id:m.id,tip:m.oranlar["1"]<=m.oranlar["2"]?"1":"2",
 secimler={};adaylar.slice(0,3).forEach(a=>secimler[a.id]=a.tip);ciz();bildirimGoster("🏆 Günün Bankosu dolduruldu! 👑")}
 function pazarlar(m){
 const P=(ad,liste,sutun,yeni)=>({ad,liste,sutun:sutun||3,yeni});
+const oyuncular=oyuncuVeri[m.id];
+const oyuncuListe=oyuncular&&oyuncular.length?oyuncular.map((ad,i)=>[ad,+(2.04+i*0.35).toFixed(2)]):[["Kadrolar açıklanınca oyuncular burada çıkacak",null]];
 return [
 ["MAÇ SONUCU",[
 P("Maç Sonucu",[["1",m.oranlar["1"]],["X",m.oranlar["X"]||3.30],["2",m.oranlar["2"]]]),
@@ -316,10 +341,10 @@ P("Hangi Takım Daha Çok Kart Puanı Alır?",[["Ev.",2.40],["Eşit",3.60],["Dep
 ["MAÇ SKORU",[P("Maç Skoru",[["1:0",7.50],["2:0",8],["2:1",8.50],["0:0",9],["1:1",6.50],["0:1",11],["diğer",38.50]],2)]],
 ["YARI SKORU",[P("1. Yarı Skoru",[["1:0",3.10],["2:0",7.50],["0:0",2.60],["1:1",7],["0:1",5.50],["diğer",15]],2)]],
 ["YARI / MAÇ SKORU",[P("İlk Yarı / Maç Skoru",[["0:0/0:0",9],["0:0/1:0",6],["0:0/0:1",11],["1:0/1:0",7.50],["1:0/2:0",8],["1:0/4+",15],["4+/4+",22.30]])]],
-["OYUNCU",[P("Gol Atar",[1,2,3,4].map(i=>[m.ev+" Oyuncu "+i,+(1.80+i*0.35).toFixed(2)]).concat([1,2,3,4].map(i=>[m.dep+" Oyuncu "+i,+(2.10+i*0.45).toFixed(2)])),2)]]
+["OYUNCU",[P("Gol Atar",oyuncuListe,2)]]
 ]}
 function detayAc(id){
-const m=tumMaclar()[id];if(!m)return;detayMac=m;
+const m=tumMaclar()[id];if(!m)return;detayMac=m;oyuncuYukle(m);
 const kaydir=document.getElementById("detay").scrollTop;
 let html='<div class="detayUst"><button onclick="detayKapat()">‹ Geri</button><div><b>'+m.ev+" - "+m.dep+"</b><br><small>🕐 "+m.saat+" | "+m.lig+"</small></div></div>";
 pazarlar(m).forEach(function(bolum){
