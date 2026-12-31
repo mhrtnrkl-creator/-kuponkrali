@@ -154,7 +154,7 @@ const LIGLER=[[0,"🌍 Tümü"],[203,"🇹🇷 Türkiye"],[39,"🏴 İngiltere"]
 let bakiye=parseInt(localStorage.getItem("kk_bakiye")||"1000");
 let kuponlar=JSON.parse(localStorage.getItem("kk_kuponlar")||"[]");
 let secimler={},maclar=[],canlilar=[],sporVeri={},seciliLig=0,seciliSpor=SPORLAR[0],aramaYazi="",apiHata="",apiToplam=0,yukleniyor="";
-let detayKayit={},detayMac=null,oyuncuVeri={};
+let detayKayit={},detayMac=null,oyuncuVeri={},oyuncuZaman={};
 window.uyeId=null;
 function oyuncuAdlari(v){
 const adlar=[];
@@ -162,20 +162,36 @@ const adlar=[];
 if(!x||typeof x!=="object")return;
 if(Array.isArray(x)){x.forEach(gez);return}
 const ad=x.playerName||x.fullName||x.name;
-if(ad&&typeof ad==="string"&&(x.position||x.shirtNumber||x.jerseyNumber||x.number!==undefined||x.playerName))adlar.push(ad);
+const poz=String(x.position||x.role||x.type||"").toLowerCase();
+const hoca=/coach|manager|hoca|antren|teknik/.test(poz);
+if(ad&&typeof ad==="string"&&!hoca&&(x.position||x.shirtNumber||x.jerseyNumber||x.number!==undefined||x.playerName))adlar.push(ad);
 Object.values(x).forEach(gez);
 })(v);
 return [...new Set(adlar)].slice(0,22);
 }
 async function oyuncuYukle(m){
-if(m.sporYol!=="football"||oyuncuVeri[m.id]!==undefined)return;
-oyuncuVeri[m.id]=null;
+if(m.sporYol!=="football")return;
+if(oyuncuVeri[m.id]&&oyuncuVeri[m.id].length)return;
+if(Date.now()-(oyuncuZaman[m.id]||0)<60000)return;
+oyuncuZaman[m.id]=Date.now();
+const adresler=[
+"https://sports.highlightly.net/football/lineups/"+m.hamId,
+"https://sports.highlightly.net/football/box-score/"+m.hamId,
+"https://sports.highlightly.net/football/matches/"+m.hamId];
+let adlar=[];
+for(const adres of adresler){
 try{
-const r=await fetch("https://sports.highlightly.net/football/lineups/"+m.hamId,{headers:{"x-rapidapi-key":API_ANAHTAR}});
+const r=await fetch(adres,{headers:{"x-rapidapi-key":API_ANAHTAR}});
 const v=await r.json();
-oyuncuVeri[m.id]=oyuncuAdlari(v);
-}catch(e){oyuncuVeri[m.id]=[]}
+adlar=oyuncuAdlari(v);
+if(adlar.length)break;
+}catch(e){}
+}
+oyuncuVeri[m.id]=adlar;
 if(detayMac&&detayMac.id===m.id&&!document.getElementById("detay").classList.contains("gizli"))detayAc(m.id);
+if(!adlar.length)setTimeout(function(){
+if(detayMac&&detayMac.id===m.id&&!document.getElementById("detay").classList.contains("gizli"))oyuncuYukle(m);
+},61000);
 }
 function bildirimGoster(y){const b=document.getElementById("bildirim");b.textContent=y;b.style.display="block";setTimeout(()=>b.style.display="none",5000)}
 function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));
