@@ -57,6 +57,8 @@ header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px;display:f
 #kupon{position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:2px solid #f5c518;padding:14px 16px;z-index:60}
 #kuponBaslik{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 #kuponBilgi{font-size:15px;margin-bottom:10px;line-height:1.5}
+.silBtn{background:#d73a49;color:#fff;border:none;width:26px;height:26px;border-radius:7px;font-size:14px;font-weight:bold;cursor:pointer;margin-right:7px;vertical-align:middle}
+#kuponTemizle{width:100%;background:#21262d;color:#fff;border:2px solid #d73a49;padding:10px;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;margin-bottom:8px;display:none}
 .kuponSatir{display:flex;gap:8px}
 #miktar{flex:1;padding:12px;border-radius:10px;border:2px solid #30363d;background:#0d1117;color:#fff;font-size:16px;min-width:0}
 #oyna{flex:2;background:#f5c518;color:#000;border:none;padding:12px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
@@ -85,7 +87,7 @@ body{padding-bottom:84px}
 .macBilgi{grid-column:1/-1;font-size:15px;margin-bottom:4px}
 .oran{font-size:14px;padding:10px 0}
 #kupon{padding:10px 14px}
-#kupon.kapali #kuponBilgi,#kupon.kapali .kuponSatir{display:none}
+#kupon.kapali #kuponBilgi,#kupon.kapali .kuponSatir,#kupon.kapali #kuponTemizle{display:none}
 #detay{padding-bottom:120px}
 }
 @media(min-width:1000px){body{padding-bottom:20px;padding-right:330px}#kupon{left:auto;width:320px;top:0;border-top:none;border-left:2px solid #f5c518;overflow-y:auto}#detay{right:330px;padding-bottom:30px}}
@@ -139,6 +141,7 @@ body{padding-bottom:84px}
 <aside id="kupon" class="kapali">
 <div class="lig" id="kuponBaslik" style="padding:0 0 10px" onclick="kuponAcKapa()"><span>🎟️ İddaa Kuponum <span id="kuponSayi"></span></span><span id="kuponOk">▲ Aç</span></div>
 <div id="kuponBilgi">Kuponunuzda maç bulunmamaktadır 👑</div>
+<button id="kuponTemizle" onclick="kuponuTemizle()">🗑️ Kuponu Temizle</button>
 <div class="kuponSatir"><input id="miktar" type="number" value="50" min="10"><button id="oyna" disabled onclick="kuponOyna()">Kuponu Oyna</button></div>
 </aside>
 <script>
@@ -164,6 +167,17 @@ if(favoriMi(id))favoriler=favoriler.filter(x=>x!==id);
 else favoriler.push(id);
 localStorage.setItem("kk_favoriler",JSON.stringify(favoriler));
 ciz();
+}
+function secimSil(id){
+delete secimler[id];
+ciz();
+if(detayMac&&!document.getElementById("detay").classList.contains("gizli"))detayAc(detayMac.id);
+}
+function kuponuTemizle(){
+secimler={};
+ciz();
+if(detayMac&&!document.getElementById("detay").classList.contains("gizli"))detayAc(detayMac.id);
+bildirimGoster("🗑️ Kupon temizlendi 👑");
 }
 function oyuncuAdlari(v){
 const adlar=[];
@@ -660,8 +674,9 @@ document.getElementById("kuponlarim").innerHTML=kuponlar.length?kuponlar.map(k=>
 kuponGuncelle();}
 function kuponGuncelle(){const adet=Object.keys(secimler).length,miktar=parseInt(document.getElementById("miktar").value)||0,bilgi=document.getElementById("kuponBilgi"),d=document.getElementById("oyna"),h=tumMaclar();
 document.getElementById("kuponSayi").textContent=adet?"("+adet+" maç)":"";
+document.getElementById("kuponTemizle").style.display=adet?"block":"none";
 if(!adet){bilgi.textContent="Kuponunuzda maç bulunmamaktadır 👑";d.disabled=true;return}
-const oran=toplamOran();bilgi.innerHTML=Object.entries(secimler).filter(([id])=>h[id]).map(([id,tip])=>"⚽ "+h[id].ev+" - "+h[id].dep+" → <b>"+(id.includes("|")?id.split("|")[1]+": ":"")+tip+"</b> ("+h[id].oranlar[tip].toFixed(2)+")").join("<br>")+"<br>🎟️ "+adet+" maç | Toplam oran: <b>"+oran.toFixed(2)+"</b> | Kazanç: <b>"+Math.round(miktar*oran)+"</b> puan";
+const oran=toplamOran();bilgi.innerHTML=Object.entries(secimler).filter(([id])=>h[id]).map(([id,tip])=>'<button class="silBtn" onclick="secimSil(\''+kacir(id)+'\')">✕</button>⚽ '+h[id].ev+" - "+h[id].dep+" → <b>"+(id.includes("|")?id.split("|")[1]+": ":"")+tip+"</b> ("+h[id].oranlar[tip].toFixed(2)+")").join("<br>")+"<br>🎟️ "+adet+" maç | Toplam oran: <b>"+oran.toFixed(2)+"</b> | Kazanç: <b>"+Math.round(miktar*oran)+"</b> puan";
 d.disabled=miktar<10||miktar>bakiye}
 document.getElementById("miktar").addEventListener("input",kuponGuncelle);
 function kuponOyna(){const miktar=parseInt(document.getElementById("miktar").value),h=tumMaclar();
