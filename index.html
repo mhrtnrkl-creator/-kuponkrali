@@ -172,7 +172,7 @@ const o=JSON.parse(localStorage.getItem("kk_guc1")||"null");
 if(o&&Date.now()-o.zaman<12*60*60*1000){gucHarita=o.harita;return}
 const harita={};
 const al=ad=>harita[ad]||(harita[ad]={puan:1500,gf:0,ga:0,mac:0});
-for(let g=14;g>=1;g--){
+for(let g=7;g>=1;g--){
 const f=await apiGetir("football",tarihYazi(-g));
 f.forEach(m=>{
 if(!["Finished","Finished after over time"].includes((m.state||{}).description))return;
@@ -222,7 +222,7 @@ yukleniyor=spor.ad;apiHata="";ciz();
 if(spor.ad==="Futbol")await gucYukle();
 const o=JSON.parse(localStorage.getItem("kk_spor10_"+spor.yol)||"null");
 if(o&&Date.now()-o.zaman<6*60*60*1000&&gelecekMaclar(o.maclar).length>=5){sporVeri[spor.ad]=o.maclar;yukleniyor="";ciz();return}
-let hepsi=[];const gunSayisi=spor.ad==="Futbol"?7:3;
+let hepsi=[];const gunSayisi=spor.ad==="Futbol"?3:3;
 for(let g=0;g<gunSayisi;g++){
 const f=await apiGetir(spor.yol,tarihYazi(g));
 hepsi=hepsi.concat(f.filter(x=>!BITMIS.includes((x.state||{}).description)).map(x=>macCevir(x,spor)));
