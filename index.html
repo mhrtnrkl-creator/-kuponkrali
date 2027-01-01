@@ -152,7 +152,7 @@ function favoriAcKapa(id){favoriler=favoriMi(id)?favoriler.filter(x=>x!==id):fav
 function secimSil(id){delete secimler[id];ciz();if(detayMac&&!document.getElementById("detay").classList.contains("gizli"))detayAc(detayMac.id)}
 function kuponuTemizle(){secimler={};ciz();if(detayMac&&!document.getElementById("detay").classList.contains("gizli"))detayAc(detayMac.id);bildirimGoster("🗑️ Kupon temizlendi 👑")}
 function bildirimGoster(y){const b=document.getElementById("bildirim");b.textContent=y;b.style.display="block";setTimeout(()=>b.style.display="none",5000)}
-function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));if(window.uyeId&&window.sb)sb.from("profiller").upsert({id:window.uyeId,bakiye:bakiye,kuponlar:kuponlar}).then(()=>{})}
+function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));if(window.uyeId&&window.sb)sb.from("profiller").upsert({id:window.uyeId,email:window.uyeEmail,bakiye:bakiye,kuponlar:kuponlar}).then(()=>{})}
 function saatGuncelle(){document.getElementById("saat").textContent="📅 "+new Date().toLocaleString("tr-TR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 saatGuncelle();setInterval(saatGuncelle,1000);
 function gunlukBonus(){const bugun=new Date().toLocaleDateString("en-CA");if(localStorage.getItem("kk_bonus")!==bugun){localStorage.setItem("kk_bonus",bugun);bakiye+=100;kaydet();setTimeout(()=>bildirimGoster("🎁 Günlük bonus! +100 puan 👑"),600)}}
@@ -447,12 +447,12 @@ async function uyeKayit(){const{error}=await sb.auth.signUp({email:uyeMail.value
 async function uyeGiris(){const{error}=await sb.auth.signInWithPassword({email:uyeMail.value,password:uyeSifre.value});bildirimGoster(error?"❌ "+error.message:"👑 Hoş geldin!");uyeKontrol()}
 async function uyeCikisYap(){await sb.auth.signOut();window.uyeId=null;uyeKontrol()}
 async function sifreSifirla(){if(!uyeMail.value){bildirimGoster("Önce e-postanızı yazınız 👑");return}const{error}=await sb.auth.resetPasswordForEmail(uyeMail.value);bildirimGoster(error?"❌ "+error.message:"📩 Şifre yenileme e-postası gönderildi 👑")}
-async function uyeKontrol(){const{data}=await sb.auth.getUser(),u=data.user;
+async function yoneticiListesi(){const{data}=await window.sb.from("profiller").select("email,bakiye,yonetici");if(!data)return;let d=document.getElementById("yoneticiPanel");if(!d){d=document.createElement("div");d.id="yoneticiPanel";d.style.cssText="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111;color:#fff;padding:12px;border-radius:12px;max-height:40vh;overflow:auto;font-size:13px";document.body.appendChild(d)}d.textContent="👑 Üyeler ("+data.length+")";data.forEach(p=>{let s=document.createElement("div");s.textContent=(p.email||"e-postasız")+" | "+p.bakiye+" puan"+(p.yonetici?" | YÖNETİCİ":"");d.appendChild(s)})} async function uyeKontrol(){const{data}=await sb.auth.getUser(),u=data.user;
 uyeDurum.textContent=u?"👑 Hoş geldin, "+u.email:"👑 Üye Girişi";
 uyeMail.style.display=u?"none":"block";uyeSifre.style.display=u?"none":"block";
 uyeDugmeler.style.display=u?"none":"flex";sifreBtn.style.display=u?"none":"block";
 uyeCikis.style.display=u?"block":"none";
-if(u&&window.uyeId!==u.id){window.uyeId=u.id;
+if(u&&window.uyeId!==u.id){window.uyeId=u.id;window.uyeEmail=u.email;
 const{data:profil}=await sb.from("profiller").select("*").eq("id",u.id).maybeSingle();
 if(profil){bakiye=profil.bakiye;kuponlar=profil.kuponlar||[];localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));ciz();bildirimGoster("👑 Bakiyen hesabından geldi: "+bakiye+" puan")}
 else{kaydet();bildirimGoster("👑 Bakiyen hesabına kaydedildi: "+bakiye+" puan")}}}
