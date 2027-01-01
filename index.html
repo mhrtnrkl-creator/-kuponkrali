@@ -220,7 +220,7 @@ async function sporYukle(spor){
 if(sporVeri[spor.ad]||yukleniyor===spor.ad)return;
 yukleniyor=spor.ad;apiHata="";ciz();
 if(spor.ad==="Futbol")await gucYukle();
-const o=JSON.parse(localStorage.getItem("kk_spor10_"+spor.yol)||"null");
+const o=JSON.parse(localStorage.getItem("kk_spor9_"+spor.yol)||"null");
 if(o&&Date.now()-o.zaman<6*60*60*1000&&gelecekMaclar(o.maclar).length>=5){sporVeri[spor.ad]=o.maclar;yukleniyor="";ciz();return}
 let hepsi=[];const gunSayisi=spor.ad==="Futbol"?3:3;
 for(let g=0;g<gunSayisi;g++){
@@ -232,7 +232,7 @@ if(spor.ad!=="Futbol"&&gelecekMaclar(hepsi).length>=20)break;
 const tek={};hepsi.forEach(m=>tek[m.id]=m);hepsi=Object.values(tek);
 hepsi.sort((a,b)=>new Date(a.tarih)-new Date(b.tarih));
 sporVeri[spor.ad]=hepsi;yukleniyor="";
-if(hepsi.length)localStorage.setItem("kk_spor10_"+spor.yol,JSON.stringify({zaman:Date.now(),maclar:hepsi}));
+if(hepsi.length)localStorage.setItem("kk_spor9_"+spor.yol,JSON.stringify({zaman:Date.now(),maclar:hepsi}));
 ciz();}
 async function canlilariYukle(){
 const o=JSON.parse(localStorage.getItem("kk_canli9")||"null");
