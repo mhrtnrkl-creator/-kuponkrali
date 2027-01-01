@@ -454,7 +454,7 @@ uyeDugmeler.style.display=u?"none":"flex";sifreBtn.style.display=u?"none":"block
 uyeCikis.style.display=u?"block":"none";
 if(u&&window.uyeId!==u.id){window.uyeId=u.id;window.uyeEmail=u.email;
 const{data:profil}=await sb.from("profiller").select("*").eq("id",u.id).maybeSingle();
-if(profil){bakiye=profil.bakiye;kuponlar=profil.kuponlar||[];localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));ciz();bildirimGoster("👑 Bakiyen hesabından geldi: "+bakiye+" puan")}
+if(profil){if(profil.yonetici)yoneticiListesi();bakiye=profil.bakiye;kuponlar=profil.kuponlar||[];localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem("kk_kuponlar",JSON.stringify(kuponlar));ciz();bildirimGoster("👑 Bakiyen hesabından geldi: "+bakiye+" puan")}
 else{kaydet();bildirimGoster("👑 Bakiyen hesabına kaydedildi: "+bakiye+" puan")}}}
 uyeKontrol();
 </script>
