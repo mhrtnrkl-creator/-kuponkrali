@@ -73,7 +73,6 @@ header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px;display:f
 .bolumBaslik{background:#0f3d3e;color:#f5c518;font-weight:bold;padding:12px 14px;margin-top:14px}
 .pazar{padding:12px 12px 2px}
 .pazarAd{font-weight:bold;margin-bottom:8px}
-.pazarAd .yeni{background:#ff8c00;color:#000;font-size:11px;padding:2px 7px;border-radius:6px;margin-left:6px}
 .pazarAd .mb{background:#d73a49;font-size:11px;padding:2px 7px;border-radius:6px;margin-left:6px}
 .oranlar{display:grid;gap:6px}
 .oranlar.uclu{grid-template-columns:repeat(3,1fr)}
@@ -132,7 +131,6 @@ header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px;display:f
 <div class="kuponSatir"><input id="miktar" type="number" value="50" min="10"><button id="oyna" disabled onclick="kuponOyna()">Kuponu Oyna</button></div>
 </aside>
 <script>
-const API_ANAHTAR="eedb4a44-d692-4e58-958d-e6ce7a51d514";
 const SPORLAR=[
 {ad:"Futbol",ikon:"⚽",yol:"football",sutunlar:["1","X","2","Alt 2.5","Üst 2.5","KG Var","KG Yok"]},
 {ad:"Basketbol",ikon:"🏀",yol:"basketball",sutunlar:["1","2","Alt 165.5","Üst 165.5","H1 -5.5","H2 +5.5","Tek/Çift"]},
@@ -157,7 +155,13 @@ function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem(
 function saatGuncelle(){document.getElementById("saat").textContent="📅 "+new Date().toLocaleString("tr-TR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 saatGuncelle();setInterval(saatGuncelle,1000);
 function gunlukBonus(){const bugun=new Date().toLocaleDateString("en-CA");if(localStorage.getItem("kk_bonus")!==bugun){localStorage.setItem("kk_bonus",bugun);bakiye+=100;kaydet();setTimeout(()=>bildirimGoster("🎁 Günlük bonus! +100 puan 👑"),600)}}
-async function apiGetir(adres){try{const r=await fetch(adres,{headers:{"x-rapidapi-key":API_ANAHTAR}});const v=await r.json();if(!v.data){apiHata="API diyor ki: "+(v.message||JSON.stringify(v).slice(0,200))+" (kod: "+r.status+")";return[]}return v.data}catch(e){apiHata="Bağlantı hatası: "+e.message;return[]}}
+async function apiGetir(yol,gun){
+try{
+const r=await fetch("/api/proxy?yol="+encodeURIComponent(yol)+"/matches&date="+gun+"&timezone=Europe/Istanbul&limit=100");
+const v=await r.json();
+if(!v.data){apiHata="API diyor ki: "+(v.message||JSON.stringify(v).slice(0,200))+" (kod: "+r.status+")";return[]}
+return v.data;
+}catch(e){apiHata="Bağlantı hatası: "+e.message;return[]}}
 function tarihYazi(g){const t=new Date();t.setDate(t.getDate()+g);return t.toLocaleDateString("en-CA")}
 function gunYazi(tarih){const t=new Date(tarih),bugun=new Date(),yarin=new Date();yarin.setDate(yarin.getDate()+1);const a=t.toLocaleDateString("en-CA");if(a===bugun.toLocaleDateString("en-CA"))return "📅 Bugün";if(a===yarin.toLocaleDateString("en-CA"))return "📅 Yarın";return "📅 "+t.toLocaleDateString("tr-TR",{weekday:"long",day:"2-digit",month:"long"})}
 function oranUret(id,spor){const f=(id%90)/100,o={"1":+(1.60+f).toFixed(2),"2":+(3.90-f).toFixed(2),"X":spor.ad==="Hentbol"?11.50:spor.ad==="Buz Hokeyi"?3.80:3.30,"Tek/Çift":1.90};
@@ -168,12 +172,12 @@ const BITMIS=["Finished","Finished after over time","Postponed","Cancelled","Awa
 function gelecekMaclar(liste){return (liste||[]).filter(m=>new Date(m.tarih).getTime()>Date.now())}
 async function sporYukle(spor){
 if(sporVeri[spor.ad]||yukleniyor===spor.ad)return;
-const o=JSON.parse(localStorage.getItem("kk_spor8_"+spor.yol)||"null");
+const o=JSON.parse(localStorage.getItem("kk_spor9_"+spor.yol)||"null");
 if(o&&Date.now()-o.zaman<6*60*60*1000&&gelecekMaclar(o.maclar).length>=5){sporVeri[spor.ad]=o.maclar;ciz();return}
 yukleniyor=spor.ad;apiHata="";ciz();
 let hepsi=[];const gunSayisi=spor.ad==="Futbol"?7:3;
 for(let g=0;g<gunSayisi;g++){
-const f=await apiGetir("https://sports.highlightly.net/"+spor.yol+"/matches?date="+tarihYazi(g)+"&timezone=Europe/Istanbul&limit=100");
+const f=await apiGetir(spor.yol,tarihYazi(g));
 hepsi=hepsi.concat(f.filter(x=>!BITMIS.includes((x.state||{}).description)).map(x=>macCevir(x,spor)));
 if(apiHata)break;
 if(spor.ad!=="Futbol"&&gelecekMaclar(hepsi).length>=20)break;
@@ -181,14 +185,14 @@ if(spor.ad!=="Futbol"&&gelecekMaclar(hepsi).length>=20)break;
 const tek={};hepsi.forEach(m=>tek[m.id]=m);hepsi=Object.values(tek);
 hepsi.sort((a,b)=>new Date(a.tarih)-new Date(b.tarih));
 sporVeri[spor.ad]=hepsi;yukleniyor="";
-if(hepsi.length)localStorage.setItem("kk_spor8_"+spor.yol,JSON.stringify({zaman:Date.now(),maclar:hepsi}));
+if(hepsi.length)localStorage.setItem("kk_spor9_"+spor.yol,JSON.stringify({zaman:Date.now(),maclar:hepsi}));
 ciz();}
 async function canlilariYukle(){
-const o=JSON.parse(localStorage.getItem("kk_canli7")||"null");
+const o=JSON.parse(localStorage.getItem("kk_canli8")||"null");
 if(o&&Date.now()-o.zaman<5*60*1000){canlilar=o.liste;ciz();return}
-const f=await apiGetir("https://soccer.highlightly.net/matches?date="+tarihYazi(0)+"&timezone=Europe/Istanbul&limit=100");
+const f=await apiGetir("football",tarihYazi(0));
 canlilar=f.filter(x=>!["Not started"].concat(BITMIS).includes((x.state||{}).description)).map(x=>macCevir(x,SPORLAR[0]));
-if(!apiHata)localStorage.setItem("kk_canli7",JSON.stringify({zaman:Date.now(),liste:canlilar}));
+if(!apiHata)localStorage.setItem("kk_canli8",JSON.stringify({zaman:Date.now(),liste:canlilar}));
 ciz();}
 function skorParcala(skor){const p=String(skor||"").split("-").map(x=>parseInt(x));return p.length>=2&&!isNaN(p[0])&&!isNaN(p[1])?p:null}
 function msSonuc(ev,dep){return ev>dep?"1":ev<dep?"2":"X"}
@@ -218,7 +222,7 @@ if(t==="X")return ev===dep+h;
 return null;
 }
 if(pazar==="Beraberlikte İade")return ms==="X"?"iade":ms===t;
-if(pazar.includes("Alt/Üst")||pazar.includes("Alt / Üst")){
+if(pazar.includes("Alt/Üst")){
 const c=cizgiBul(pazar);if(c===null)return null;
 let deger=toplam;
 if(bilgi.evAd&&pazar.startsWith(bilgi.evAd))deger=ev;
@@ -227,7 +231,7 @@ return t==="Alt"?deger<c:deger>c;
 }
 if(pazar==="Tek/Çift")return t==="Tek"?toplam%2===1:toplam%2===0;
 if(pazar==="Karşılıklı Gol")return t==="Var"?(ev>0&&dep>0):(ev===0||dep===0);
-if(pazar==="Maç Skoru"||pazar==="Set Skoru")return t===ev+"-"+dep||t===ev+":"+dep;
+if(pazar==="Maç Skoru"||pazar==="Set Skoru")return t===ev+"-"+dep;
 if(pazar==="Toplam Set")return t.startsWith("Alt")?toplam<3.5:toplam>3.5;
 if(pazar==="Fark Aralığı"){
 const fark=Math.abs(ev-dep);
@@ -254,7 +258,7 @@ const gruplar={};
 bekleyen.forEach(s=>{const gun=new Date(s.tarih).toLocaleDateString("en-CA");const anahtar=s.sporYol+"|"+gun;(gruplar[anahtar]=gruplar[anahtar]||[]).push(s)});
 for(const anahtar of Object.keys(gruplar)){
 const[yol,gun]=anahtar.split("|");
-const f=await apiGetir("https://sports.highlightly.net/"+yol+"/matches?date="+gun+"&timezone=Europe/Istanbul&limit=100");
+const f=await apiGetir(yol,gun);
 for(const s of gruplar[anahtar]){
 const m=f.find(x=>x.id===s.hamId);
 if(m&&["Finished","Finished after over time"].includes((m.state||{}).description)){
