@@ -221,7 +221,7 @@ if(sporVeri[spor.ad]||yukleniyor===spor.ad)return;
 yukleniyor=spor.ad;apiHata="";ciz();
 if(spor.ad==="Futbol")await gucYukle();
 const o=JSON.parse(localStorage.getItem("kk_spor9_"+spor.yol)||"null");
-if(o&&o.maclar&&o.maclar.length){sporVeri[spor.ad]=o.maclar;yukleniyor="";ciz();return}
+if(o&&o.maclar&&o.maclar.length&&new Date(o.zaman).toLocaleDateString("en-CA")===new Date().toLocaleDateString("en-CA")){sporVeri[spor.ad]=o.maclar;yukleniyor="";ciz();return}
 let hepsi=[];const gunSayisi=spor.ad==="Futbol"?3:3;
 for(let g=0;g<gunSayisi;g++){
 const f=await apiGetir(spor.yol,tarihYazi(g));
