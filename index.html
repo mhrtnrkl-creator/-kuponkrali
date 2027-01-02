@@ -156,14 +156,21 @@ function kaydet(){localStorage.setItem("kk_bakiye",bakiye);localStorage.setItem(
 function saatGuncelle(){document.getElementById("saat").textContent="📅 "+new Date().toLocaleString("tr-TR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 saatGuncelle();setInterval(saatGuncelle,1000);
 function gunlukBonus(){const bugun=new Date().toLocaleDateString("en-CA");if(localStorage.getItem("kk_bonus")!==bugun){localStorage.setItem("kk_bonus",bugun);bakiye+=100;kaydet();setTimeout(()=>bildirimGoster("🎁 Günlük bonus! +100 puan 👑"),600)}}
-async function apiGetir(yol,gun){
+async function apiGetir(yol,gun,sure){
+const bugun=tarihYazi(0);
+const ttl=sure?sure*1000:gun<bugun?7*24*60*60*1000:gun>bugun?6*60*60*1000:15*60*1000;
+const anahtar="kk_api_"+yol+"_"+gun;
+try{
+const o=JSON.parse(localStorage.getItem(anahtar)||"null");
+if(o&&Date.now()-o.zaman<ttl)return o.veri;
+}catch(e){}
 try{
 const r=await fetch("/api/proxy?yol="+encodeURIComponent(yol)+"/matches&date="+gun+"&timezone=Europe/Istanbul&limit=100");
 const v=await r.json();
 if(!v.data){apiHata="API diyor ki: "+(v.message||JSON.stringify(v).slice(0,200))+" (kod: "+r.status+")";return[]}
+try{localStorage.setItem(anahtar,JSON.stringify({zaman:Date.now(),veri:v.data}))}catch(e){}
 return v.data;
-}catch(e){apiHata="Bağlantı hatası: "+e.message;return[]}}
-function tarihYazi(g){const t=new Date();t.setDate(t.getDate()+g);return t.toLocaleDateString("en-CA")}
+}catch(e){apiHata="Bağlantı hatası: "+e.message;return[]}}function tarihYazi(g){const t=new Date();t.setDate(t.getDate()+g);return t.toLocaleDateString("en-CA")}
 function gunYazi(tarih){const t=new Date(tarih),bugun=new Date(),yarin=new Date();yarin.setDate(yarin.getDate()+1);const a=t.toLocaleDateString("en-CA");if(a===bugun.toLocaleDateString("en-CA"))return "📅 Bugün";if(a===yarin.toLocaleDateString("en-CA"))return "📅 Yarın";return "📅 "+t.toLocaleDateString("tr-TR",{weekday:"long",day:"2-digit",month:"long"})}
 function skorParcala(skor){const p=String(skor||"").split("-").map(x=>parseInt(x));return p.length>=2&&!isNaN(p[0])&&!isNaN(p[1])?p:null}
 async function gucYukle(){
@@ -237,7 +244,7 @@ ciz();}
 async function canlilariYukle(){
 const o=JSON.parse(localStorage.getItem("kk_canli9")||"null");
 if(o&&Date.now()-o.zaman<5*60*1000){canlilar=o.liste;ciz();return}
-const f=await apiGetir("football",tarihYazi(0));
+const f=await apiGetir("football",tarihYazi(0),5*60);
 canlilar=f.filter(x=>!["Not started"].concat(BITMIS).includes((x.state||{}).description)).map(x=>macCevir(x,SPORLAR[0]));
 if(!apiHata)localStorage.setItem("kk_canli9",JSON.stringify({zaman:Date.now(),liste:canlilar}));
 ciz();}
