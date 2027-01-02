@@ -16,8 +16,12 @@ export default async function handler(req, res) {
   try {
     const cevap = await fetch(adres, { headers: { "x-rapidapi-key": anahtar } });
     const veri = await cevap.json();
+    if (!cevap.ok) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(cevap.status).json(veri);
+    }
     const bugun = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
-const sure = req.query.date && req.query.date < bugun ? 86400 : 21600;
+    const sure = req.query.date && req.query.date < bugun ? 86400 : 900;
     res.setHeader("Cache-Control", "public, s-maxage=" + sure + ", stale-while-revalidate=86400");
     return res.status(cevap.status).json(veri);
   } catch (e) {
