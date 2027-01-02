@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       return res.status(cevap.status).json(veri);
     }
     const bugun = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
-    const sure = req.query.date && req.query.date < bugun ? 86400 : 900;
+    const sure = !req.query.date ? 900 : req.query.date < bugun ? 604800 : req.query.date > bugun ? 21600 : 900;
     res.setHeader("Cache-Control", "public, s-maxage=" + sure + ", stale-while-revalidate=86400");
     return res.status(cevap.status).json(veri);
   } catch (e) {
