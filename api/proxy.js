@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
   const yol = String(req.query.yol || "");
-  const izinli = /^(football|basketball|volleyball|handball|hockey|american-football)\/(matches|odds)$/.test(yol);
+  const izinli = /^(football|basketball|volleyball|handball|hockey|american-football|tennis)\/(matches|odds)$/.test(yol);
   if (!izinli) {
     return res.status(400).json({ message: "Gecersiz yol" });
   }
