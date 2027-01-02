@@ -295,8 +295,8 @@ if(pazar==="Toplam Gol Aralığı")return {"0-1 Gol":toplam<=1,"2-3 Gol":toplam>
 }
 return null;
 }
-function bilgiCikar(m){const skor=skorParcala(((m.state||{}).score||{}).current);if(!skor)return null;return{ev:skor[0],dep:skor[1],evAd:(m.homeTeam||{}).name,depAd:(m.awayTeam||{}).name,skor:((m.state||{}).score||{}).current}}
-async function sonuclariKontrolEt(){
+function bilgiCikar(m){const skor=skorParcala(((m.state||{}).score||{}).current);if(!skor)return null;return{ev:skor[0],dep:skor[1],evAd:(m.homeTeam||{}).name,depAd:(m.awayTeam||{}).name,skor:((m.state||{}).score||{}).current}}async function kuponDurumGuncelle(k){try{const{data:{user}}=await window.sb.auth.getUser();if(!user)return;await window.sb.from("oynanan_kuponlar").update({durum:k.durum}).eq("email",user.email).eq("tutar",k.miktar).eq("maclar",JSON.stringify(k.secimler))}catch(e){}}
+async function sonuclariKontrolEt(){kuponlar.forEach(k=>{if(k.durum&&k.durum!=="bekliyor")kuponDurumGuncelle(k)});
 const bekleyen=[];
 kuponlar.forEach(k=>{if(k.durum==="bekliyor")k.secimler.forEach(s=>{if(!s.sonuc&&s.sporYol&&s.hamId&&Date.now()>new Date(s.tarih).getTime()+2*60*60*1000)bekleyen.push(s)})});
 if(!bekleyen.length)return;
